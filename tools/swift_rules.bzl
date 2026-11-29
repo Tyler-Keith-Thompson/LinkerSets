@@ -37,7 +37,16 @@ _FIRST_PARTY_FEATURES = [
 # Package.swift uses tools version 6.4, so SwiftPM compiles in the Swift 6 language mode.
 # rules_swift defaults to Swift 5, under which concurrency checking differs, so first-party
 # targets are pinned to match the published package.
-_FIRST_PARTY_COPTS = ["-swift-version", "6"]
+_FIRST_PARTY_COPTS = [
+    "-swift-version",
+    "6",
+    # -warnings-as-errors misses a warning Swift 6.4 downgraded from an error: its
+    # DiagnosticEngine applies -Werror only to diagnostics declared as warnings, and a
+    # non-Sendable metatype in a global (`static let s: any P.Type`) is an error capped at a
+    # warning. The patched runner (tools/patches/rules_swift_fail_on_warnings.patch, applied in
+    # MODULE.bazel) fails any compile that prints a warning, so nothing first-party slips through.
+    "-Xwrapped-swift=-fail-on-warnings",
+]
 
 # All first-party modules belong to one Swift package. SwiftPM knows this from the manifest;
 # Bazel has to be told, or `package` access level and retroactive-conformance checks disagree

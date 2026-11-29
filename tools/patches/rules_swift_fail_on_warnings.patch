@@ -1,0 +1,96 @@
+diff --git a/tools/worker/swift_runner.cc b/tools/worker/swift_runner.cc
+--- a/tools/worker/swift_runner.cc
++++ b/tools/worker/swift_runner.cc
+@@ -20,6 +20,7 @@
+ #include <iostream>
+ #include <map>
+ #include <optional>
++#include <sstream>
+ #include <utility>
+ #include <vector>
+ 
+@@ -502,11 +503,42 @@ SwiftRunner::SwiftRunner(const std::vector<std::string>& args,
+       is_verify_(false),
+       file_prefix_pwd_is_dot_(false),
+       hermetic_pcm_(false),
++      fail_on_warnings_(false),
+       verbose_(false) {
+   EnsureDeveloperDirSymlinkFromEnv();
+   ProcessArguments(args);
+ }
+ 
++namespace {
++
++// Whether the compiler's output holds a warning diagnostic, ignoring the ANSI
++// color codes `-color-diagnostics` adds. Swift 6.4 never promotes an error it
++// downgraded to a warning (a non-Sendable metatype in a global, say), even
++// under `-warnings-as-errors`, so the output is the only place to see one.
++bool ContainsWarning(const std::string& output) {
++  std::string plain;
++  plain.reserve(output.size());
++  for (size_t i = 0; i < output.size(); ++i) {
++    if (output[i] == '\x1b' && i + 1 < output.size() && output[i + 1] == '[') {
++      i += 2;
++      while (i < output.size() && !(output[i] >= '@' && output[i] <= '~')) {
++        ++i;
++      }
++      continue;
++    }
++    plain.push_back(output[i]);
++  }
++  for (absl::string_view line : absl::StrSplit(plain, '\n')) {
++    if (absl::StartsWith(line, "warning: ") ||
++        absl::StrContains(line, ": warning: ")) {
++      return true;
++    }
++  }
++  return false;
++}
++
++}  // namespace
++
+ int SwiftRunner::Run(std::ostream* stderr_stream, bool stdout_to_stderr) {
+   int exit_code = 0;
+ 
+@@ -526,6 +558,18 @@ int SwiftRunner::Run(std::ostream* stderr_stream, bool stdout_to_stderr) {
+     std::vector<std::string> spawn_args =
+         ArgsWithResponseFile(tool_args_, args_, *response_file);
+     exit_code = RunHermeticPcm(spawn_args, &job_env_, stderr_stream);
++  } else if (fail_on_warnings_) {
++    std::ostringstream captured;
++    exit_code =
++        SpawnJob(tool_args_, args_, &job_env_, &captured, stdout_to_stderr);
++    std::string output = captured.str();
++    (*stderr_stream) << output;
++    if (exit_code == 0 && ContainsWarning(output)) {
++      (*stderr_stream)
++          << "error: the compiler printed a warning, which this target treats "
++             "as an error (-Xwrapped-swift=-fail-on-warnings)\n";
++      exit_code = EXIT_FAILURE;
++    }
+   } else {
+     exit_code =
+         SpawnJob(tool_args_, args_, &job_env_, stderr_stream, stdout_to_stderr);
+@@ -791,6 +835,8 @@ std::vector<std::string> SwiftRunner::ParseArguments(Iterator itr) {
+         deps_modules_path_ = std::string(value);
+       } else if (value == "-hermetic-pcm") {
+         hermetic_pcm_ = true;
++      } else if (value == "-fail-on-warnings") {
++        fail_on_warnings_ = true;
+       } else if (absl::ConsumePrefix(
+                      &value, "-explicit-compile-module-from-interface=")) {
+         module_or_interface_path_ = std::string(value);
+diff --git a/tools/worker/swift_runner.h b/tools/worker/swift_runner.h
+--- a/tools/worker/swift_runner.h
++++ b/tools/worker/swift_runner.h
+@@ -236,6 +236,10 @@ class SwiftRunner {
+   // Whether `-Xwrapped-swift=-hermetic-pcm` was passed
+   bool hermetic_pcm_;
+ 
++  // Whether `-Xwrapped-swift=-fail-on-warnings` was passed: a compile that
++  // succeeds but prints a warning fails.
++  bool fail_on_warnings_;
++
+   // Whether `-v` was passed.
+   bool verbose_;
+ };

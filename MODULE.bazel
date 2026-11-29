@@ -9,6 +9,17 @@ bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "apple_support", version = "2.10.1", repo_name = "build_bazel_apple_support")
 bazel_dep(name = "rules_cc", version = "0.2.26")
 bazel_dep(name = "rules_swift", version = "4.3.0")
+# Swift 6.4 never promotes an error it downgraded to a warning (a non-Sendable metatype in a
+# global), even under -warnings-as-errors or -Werror <group>, so first-party code could warn and
+# still pass. The patch teaches rules_swift's runner `-Xwrapped-swift=-fail-on-warnings`, which
+# tools/swift_rules.bzl passes to first-party compiles: a compile that prints a warning fails.
+# Drop it once the toolchain promotes those warnings itself (swiftlang/swift main's
+# DiagnosticEngine already does).
+single_version_override(
+    module_name = "rules_swift",
+    patch_strip = 1,
+    patches = ["//tools:patches/rules_swift_fail_on_warnings.patch"],
+)
 # 5.2.0 or later: before it, the xctestrun runner (iOS tests' default from 5.0.0) copied
 # XCUnit.framework, which Xcode 27.2 no longer ships, into a UI test's runner app, so every UI test
 # on it failed before it ran.

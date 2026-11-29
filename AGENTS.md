@@ -255,6 +255,16 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 - Run suites through Bazel, not `swift test --filter`.
 - First-party warnings are errors (`tools/swift_rules.bzl`); dependencies build quietly. Fix the
   warning, never suppress it. DocC's are too: `just docs` fails on a link that doesn't resolve.
+  `-warnings-as-errors` alone misses some: Swift 6.4 applies `-Werror` only to diagnostics
+  declared as warnings, so an error it downgraded to one (a non-Sendable metatype in a global,
+  `static let s: any P.Type`) stays a warning. Bazel fails those through a patch to rules_swift's
+  runner (`tools/patches/rules_swift_fail_on_warnings.patch`, applied in `MODULE.bazel`), which
+  fails a first-party compile that prints any warning. SwiftPM has no such switch without
+  `unsafeFlags`: `just spm` and `just spm-test` pass with warnings, while `just apple-test`,
+  `just android-test` and the Windows workflow count this repository's warnings in their logs
+  and fail on one. When the patch no longer applies after a rules_swift upgrade, regenerate it
+  against the new `tools/worker/swift_runner.cc`. Drop it once the toolchain promotes these
+  warnings itself.
 - Windows is checked by `.github/workflows/windows.yml` alone (SwiftPM on `windows-latest`, warnings
   in this repository's sources failing it): no Mac or Linux host builds for Windows. It runs on a
   push to `main` that touches the paths it lists (the COFF reader, the section walk, the macro's

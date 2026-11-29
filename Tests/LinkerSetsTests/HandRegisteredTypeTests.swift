@@ -35,9 +35,10 @@ struct HandRegisteredHome: HandRegisteredScreen {
     static let title = "Home"
 }
 
+// A global actor's protocol has no Sendable existential metatype, so a static let of
+// `any HandRegisteredScreen.Type` would warn; the record's accessor builds the value instead.
 enum HandRegisteredScreens {
-    @LinkerSetEntry(kind: 0x6C73_6875)
-    static let home: any HandRegisteredScreen.Type = HandRegisteredHome.self
+    #linkerSetRecord(kind: 0x6C73_6875, storing: HandRegisteredHome.self as any HandRegisteredScreen.Type)
 }
 
 @Suite("LinkerSet: types registered by hand as their existential metatype")
@@ -60,7 +61,7 @@ struct HandRegisteredTypeTests {
         #expect(actual.isEmpty)
     }
 
-    @Test("A type of a @MainActor protocol, whose metatypes are already Sendable, is found as `any P.Type`")
+    @Test("A type of a @MainActor protocol stored by #linkerSetRecord is found as `any P.Type`")
     @MainActor
     func mainActorProtocol() {
         let expected = ["Home"]

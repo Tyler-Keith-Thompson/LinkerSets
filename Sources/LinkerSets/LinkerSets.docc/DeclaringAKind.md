@@ -70,5 +70,6 @@ built with default main-actor isolation (`-default-isolation MainActor`). Swift 
 nonisolated, members included, when the type is declared conforming to such a protocol or an
 attached macro adds the conformance. A marked type's `static var` then fails to compile as
 nonisolated global shared mutable state. Refine `SendableMetatype` only in a protocol that is
-nonisolated anyway. A `@MainActor` protocol has `Sendable` metatypes already and needs no
-refinement.
+nonisolated anyway. A `@MainActor` protocol's existential metatype isn't `Sendable` without it,
+so a type of it is stored by the macro's record, or by hand with `#linkerSetRecord(kind:storing:)`
+(<doc:FindingRecords#Types-registered-by-hand>), never in a static let.

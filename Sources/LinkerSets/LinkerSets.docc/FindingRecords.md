@@ -47,11 +47,34 @@ let steps = LinkerSet<any Step.Type>(kind: .steps).values
 
 `Step` refines `SendableMetatype` because a static let must be `Sendable` in Swift 6, and
 `any Step.Type` is `Sendable` only when the protocol says its metatypes are. Without it the
-compiler warns that the property isn't concurrency-safe (`MutableGlobalVariable`), which is an
-error in a build that treats warnings as errors. Only a nonisolated protocol needs it. A protocol
-isolated to a global actor, such as a `@MainActor` UIKit delegate protocol, already has `Sendable`
-metatypes, so leave the refinement off: under default main-actor isolation it would make the types
-that conform nonisolated (<doc:DeclaringAKind#Giving-your-users-a-macro>).
+compiler warns that the property isn't concurrency-safe (`MutableGlobalVariable`).
+
+A protocol isolated to a global actor, such as a `@MainActor` UIKit delegate protocol, shouldn't
+refine it: under default main-actor isolation the refinement makes the types that conform
+nonisolated (<doc:DeclaringAKind#Giving-your-users-a-macro>). Its existential metatype isn't
+`Sendable` either, so a static let of it warns the same way. Store the type with
+`#linkerSetRecord(kind:storing:)` instead, or with the client's own record macro. The record's
+accessor builds the value when it's read, and no global holds the metatype:
+
+```swift
+@MainActor
+protocol Screen {
+    static var title: String { get }
+}
+
+@MainActor
+struct Home: Screen { static let title = "Home" }
+
+enum Screens {
+    #linkerSetRecord(kind: 0x7363_726E, storing: Home.self as any Screen.Type)  // "scrn"
+}
+
+let screens = LinkerSet<any Screen.Type>(kind: .screens).values
+```
+
+The macro takes its kind as an integer literal, not a `LinkerSetKind`. For the same reason, generic code that sends a conforming
+`T.self` across isolation, such as capturing it in a detached task, warns that `T.Type` isn't
+`Sendable` (`SendableMetatypes`).
 
 ### Order
 

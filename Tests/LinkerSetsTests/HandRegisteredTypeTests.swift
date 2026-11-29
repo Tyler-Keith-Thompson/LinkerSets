@@ -26,7 +26,7 @@ enum HandRegisteredSteps {
 }
 
 @MainActor
-protocol HandRegisteredScreen: SendableMetatype {
+protocol HandRegisteredScreen {
     static var title: String { get }
 }
 
@@ -60,7 +60,7 @@ struct HandRegisteredTypeTests {
         #expect(actual.isEmpty)
     }
 
-    @Test("A type of a @MainActor protocol refining SendableMetatype is found as `any P.Type`")
+    @Test("A type of a @MainActor protocol, whose metatypes are already Sendable, is found as `any P.Type`")
     @MainActor
     func mainActorProtocol() {
         let expected = ["Home"]

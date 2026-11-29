@@ -64,3 +64,11 @@ they write `@Route` and never see the number. The macro lives in a small compile
 the LinkerSetsMacroSupport module, whose documentation walks through the plugin, the macro's
 declaration and the package's targets. The plugin can also require a protocol of every type it
 registers, so `@Event` on a type that isn't an event fails to compile where it's written.
+
+A required protocol that refines `SendableMetatype` changes the types the macro marks in a module
+built with default main-actor isolation (`-default-isolation MainActor`). Swift infers a type
+nonisolated, members included, when the type is declared conforming to such a protocol or an
+attached macro adds the conformance. A marked type's `static var` then fails to compile as
+nonisolated global shared mutable state. Refine `SendableMetatype` only in a protocol that is
+nonisolated anyway. A `@MainActor` protocol has `Sendable` metatypes already and needs no
+refinement.

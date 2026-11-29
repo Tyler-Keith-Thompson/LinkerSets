@@ -48,8 +48,10 @@ let steps = LinkerSet<any Step.Type>(kind: .steps).values
 `Step` refines `SendableMetatype` because a static let must be `Sendable` in Swift 6, and
 `any Step.Type` is `Sendable` only when the protocol says its metatypes are. Without it the
 compiler warns that the property isn't concurrency-safe (`MutableGlobalVariable`), which is an
-error in a build that treats warnings as errors. A `@MainActor` protocol, such as a UIKit delegate
-protocol, refines it the same way.
+error in a build that treats warnings as errors. Only a nonisolated protocol needs it. A protocol
+isolated to a global actor, such as a `@MainActor` UIKit delegate protocol, already has `Sendable`
+metatypes, so leave the refinement off: under default main-actor isolation it would make the types
+that conform nonisolated (<doc:DeclaringAKind#Giving-your-users-a-macro>).
 
 ### Order
 

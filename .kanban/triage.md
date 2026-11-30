@@ -99,9 +99,15 @@ release builds, dead stripping, static and dynamic linking and `dlopen`.
   images with Swift code) or unloading Swift code is unsafe anyway (Linux, Android), the docs say
   so rather than the library working around it. Observing the loader for changes is a feature
   (LS-48), not a requirement.
-- D8. Kind identity stays the 32-bit kind the record layout carries. Two clients that pick the same
-  kind for the same value type must fail the build with an error, not merge their sets silently;
-  making that happen is in scope (LS-49).
+- D8. Kind identity stays the 32-bit kind the record layout carries. The owner wanted a build error
+  when two clients pick the same kind for the same value type, if that is reasonable; it isn't
+  (LS-49, Won't Do). Only clients that adopt a new kind-claim declaration would be covered, not
+  bare-number kinds. The value type would have to come from syntax, where the types that collide
+  in practice (`Int`, `Any.Type`, a shared `any P.Type`) have many spellings. And the error would
+  come from the linker, which Apple's `ld -dead_strip` reduces to a warning for archive members
+  read on demand. A kind is chosen by convention, and a value type the client owns keeps its set
+  apart (LinkerSetsMacroSupport's docs say so). Requests for kind-collision checking → reject,
+  citing this.
 - D9. "Guarantee a deterministic order across modules" → reject; the owner doesn't need one. Reads
   with no load between them may still return the same order, as the docs describe, but nothing
   promises it.

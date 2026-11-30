@@ -5,7 +5,8 @@ Declarations that register themselves at compile time and are found at run time 
 ## Overview
 
 An attached macro emits a small record into a section LinkerSets owns, and a typed run-time API
-enumerates every record of one kind in a deterministic order. Each record carries a kind, so
+enumerates every record of one kind. The order isn't guaranteed, so a client that needs one sorts
+by something its records carry. Each record carries a kind, so
 clients share the mechanism without seeing each other's records. Failures are typed errors; the
 run-time API never traps.
 

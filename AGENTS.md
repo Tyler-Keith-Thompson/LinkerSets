@@ -6,7 +6,7 @@ never keeps a hand-written central list of its event types, routes, dependency r
 migrations, debug menu items or plug-ins. The technique is the linker set. An attached macro (on a
 type, a static property or a function) emits a small `@used` global, SE-0492's `@section` places
 it in a section the library owns, and a generic, typed run-time API enumerates every record of one
-kind in a deterministic order. Records are tagged with a kind, so many clients share the mechanism
+kind, in no guaranteed order. Records are tagged with a kind, so many clients share the mechanism
 without seeing each other's records. The record layout matches Swift Testing's test-content
 records (kind, accessor, context, reserved words) so tools can share it, but it lives in the
 library's own section and never depends on Swift Testing or its underscored discovery module.

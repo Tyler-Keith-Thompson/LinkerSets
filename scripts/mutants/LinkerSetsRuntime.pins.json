@@ -1,0 +1,398 @@
+{
+  "kindignored": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "ClassMemberEnumerationTests/staticFunctions()",
+      "ClassMemberEnumerationTests/staticProperty()",
+      "ClientKindsTests/events()",
+      "ClientKindsTests/kindsStayApart()",
+      "ClientKindsTests/migrations()",
+      "ClientKindsTests/routes()",
+      "HandRegisteredTypeTests/existentialMetatype()",
+      "HandRegisteredTypeTests/mainActorProtocol()",
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetChangesTests/addedWithoutAccessor()",
+      "LinkerSetChangesTests/addressUsedAgain()",
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/noGenerationImageGone()",
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetChangesTests/unloadedImage()",
+      "LinkerSetEnumerationTests/everyRecordOfItsKind()",
+      "LinkerSetEnumerationTests/functions()",
+      "LinkerSetEnumerationTests/matchesNaiveFilter()",
+      "LinkerSetEnumerationTests/otherKind()",
+      "LinkerSetEnumerationTests/otherTypeSameKind()",
+      "LinkerSetEnumerationTests/types()",
+      "LinkerSetEnumerationTests/values()",
+      "LinkerSetEnumerationTests/wrongType()",
+      "LinkerSetKindTests/boundaries(rawValue:)",
+      "LinkerSetKindTests/equality()",
+      "LinkerSetKindTests/rawValue()",
+      "LinkerSetRecordEqualityTests/valueFoundAgain()",
+      "LinkerSetRecordLayoutTests/backToBack()",
+      "LinkerSetRecordLayoutTests/literalReadsAsRecord()",
+      "LinkerSetSnapshotTests/changesSnapshotIsCurrent()",
+      "LinkerSetSnapshotTests/otherKindsSnapshot()",
+      "LinkerSetSnapshotTests/snapshotMatchesFullRead()",
+      "MainActorEnumerationTests/functionOfMainActorType()",
+      "MainActorEnumerationTests/letOfMainActorType()",
+      "MainActorEnumerationTests/mainActorFunction()",
+      "READMEExamplesTests/usage()",
+      "ReadOnlyModuleTests/migrationsWrittenByAClientMacro()",
+      "ReadOnlyModuleTests/pluginsWrittenByLinkerSetEntry()",
+      "RuntimeOnlyWriterTests/recordsWrittenWithoutLinkerSets()",
+      "UniqueKeyRecordTests/keyedEventsAreRead()",
+      "UniqueKeyRecordTests/keyedFunctionIsRead()",
+      "UniqueKeyRecordTests/keyedRecordsAreRead()"
+    ]
+  },
+  "kindoffbyone": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "ClassMemberEnumerationTests/staticFunctions()",
+      "ClassMemberEnumerationTests/staticProperty()",
+      "ClientKindsTests/events()",
+      "ClientKindsTests/kindsStayApart()",
+      "ClientKindsTests/migrations()",
+      "ClientKindsTests/routes()",
+      "HandRegisteredTypeTests/existentialMetatype()",
+      "HandRegisteredTypeTests/mainActorProtocol()",
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetChangesTests/addedWithoutAccessor()",
+      "LinkerSetChangesTests/addressUsedAgain()",
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/noGenerationImageGone()",
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetChangesTests/unloadedImage()",
+      "LinkerSetEnumerationTests/everyRecordOfItsKind()",
+      "LinkerSetEnumerationTests/functions()",
+      "LinkerSetEnumerationTests/matchesNaiveFilter()",
+      "LinkerSetEnumerationTests/otherKind()",
+      "LinkerSetEnumerationTests/otherTypeSameKind()",
+      "LinkerSetEnumerationTests/types()",
+      "LinkerSetEnumerationTests/values()",
+      "LinkerSetEnumerationTests/wrongType()",
+      "LinkerSetKindTests/boundaries(rawValue:)",
+      "LinkerSetKindTests/rawValue()",
+      "LinkerSetRecordEqualityTests/valueFoundAgain()",
+      "LinkerSetRecordLayoutTests/backToBack()",
+      "LinkerSetRecordLayoutTests/literalReadsAsRecord()",
+      "LinkerSetRecordLayoutTests/zeroedSlot()",
+      "LinkerSetSnapshotTests/otherKindsSnapshot()",
+      "LinkerSetSnapshotTests/snapshotMatchesFullRead()",
+      "MainActorEnumerationTests/functionOfMainActorType()",
+      "MainActorEnumerationTests/letOfMainActorType()",
+      "MainActorEnumerationTests/mainActorFunction()",
+      "READMEExamplesTests/usage()",
+      "ReadOnlyModuleTests/migrationsWrittenByAClientMacro()",
+      "ReadOnlyModuleTests/pluginsWrittenByLinkerSetEntry()",
+      "RuntimeOnlyWriterTests/recordsWrittenWithoutLinkerSets()",
+      "UniqueKeyRecordTests/keyedEventsAreRead()",
+      "UniqueKeyRecordTests/keyedFunctionIsRead()",
+      "UniqueKeyRecordTests/keyedRecordsAreRead()"
+    ]
+  },
+  "anykind": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "ClassMemberEnumerationTests/staticFunctions()",
+      "ClassMemberEnumerationTests/staticProperty()",
+      "ClientKindsTests/eventsOnlyAsTheirProtocol()",
+      "ClientKindsTests/kindsStayApart()",
+      "HandRegisteredTypeTests/notAnyType()",
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetEnumerationTests/everyRecordOfItsKind()",
+      "LinkerSetEnumerationTests/matchesNaiveFilter()",
+      "LinkerSetEnumerationTests/otherKind()",
+      "LinkerSetEnumerationTests/otherTypeSameKind()",
+      "LinkerSetEnumerationTests/types()",
+      "LinkerSetEnumerationTests/undeclaredKind()",
+      "LinkerSetEnumerationTests/values()",
+      "LinkerSetEnumerationTests/wrongType()",
+      "LinkerSetRecordEqualityTests/valueFoundAgain()",
+      "LinkerSetSnapshotTests/emptyKind()",
+      "LinkerSetSnapshotTests/otherKindsSnapshot()",
+      "LinkerSetSnapshotTests/snapshotMatchesFullRead()",
+      "MainActorEnumerationTests/letOfMainActorType()",
+      "MainActorEnumerationTests/notNonisolated()",
+      "ReadOnlyModuleTests/pluginsWrittenByLinkerSetEntry()",
+      "RuntimeOnlyWriterTests/recordsWrittenWithoutLinkerSets()",
+      "UniqueKeyRecordTests/keyedFunctionIsRead()",
+      "UniqueKeyRecordTests/keyedRecordsAreRead()",
+      "UnknownVersionEnumerationTests/skipsUnknownVersion()"
+    ]
+  },
+  "otherkinds": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "ClassMemberEnumerationTests/staticFunctions()",
+      "ClassMemberEnumerationTests/staticProperty()",
+      "ClientKindsTests/events()",
+      "ClientKindsTests/eventsOnlyAsTheirProtocol()",
+      "ClientKindsTests/kindsStayApart()",
+      "ClientKindsTests/migrations()",
+      "ClientKindsTests/routes()",
+      "HandRegisteredTypeTests/existentialMetatype()",
+      "HandRegisteredTypeTests/mainActorProtocol()",
+      "HandRegisteredTypeTests/notAnyType()",
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetChangesTests/addedWithoutAccessor()",
+      "LinkerSetChangesTests/addressUsedAgain()",
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/noGenerationImageGone()",
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetChangesTests/unloadedImage()",
+      "LinkerSetEnumerationTests/everyRecordOfItsKind()",
+      "LinkerSetEnumerationTests/functions()",
+      "LinkerSetEnumerationTests/matchesNaiveFilter()",
+      "LinkerSetEnumerationTests/otherKind()",
+      "LinkerSetEnumerationTests/otherTypeSameKind()",
+      "LinkerSetEnumerationTests/types()",
+      "LinkerSetEnumerationTests/undeclaredKind()",
+      "LinkerSetEnumerationTests/values()",
+      "LinkerSetEnumerationTests/wrongType()",
+      "LinkerSetRecordEqualityTests/valueFoundAgain()",
+      "LinkerSetSnapshotTests/emptyKind()",
+      "LinkerSetSnapshotTests/otherKindsSnapshot()",
+      "LinkerSetSnapshotTests/snapshotMatchesFullRead()",
+      "MainActorEnumerationTests/functionOfMainActorType()",
+      "MainActorEnumerationTests/letOfMainActorType()",
+      "MainActorEnumerationTests/mainActorFunction()",
+      "MainActorEnumerationTests/notNonisolated()",
+      "READMEExamplesTests/usage()",
+      "ReadOnlyModuleTests/migrationsWrittenByAClientMacro()",
+      "ReadOnlyModuleTests/pluginsWrittenByLinkerSetEntry()",
+      "RuntimeOnlyWriterTests/recordsWrittenWithoutLinkerSets()",
+      "UniqueKeyRecordTests/keyedEventsAreRead()",
+      "UniqueKeyRecordTests/keyedFunctionIsRead()",
+      "UniqueKeyRecordTests/keyedRecordsAreRead()",
+      "UnknownVersionEnumerationTests/skipsUnknownVersion()"
+    ]
+  },
+  "anyversion": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/addedKindOnly()",
+      "UnknownVersionEnumerationTests/skipsUnknownVersion()"
+    ]
+  },
+  "emptyslotkept": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/emptySlotKind()"
+    ]
+  },
+  "nilaccessorkept": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/addedWithoutAccessor()"
+    ]
+  },
+  "reserved1ignored": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetRecordFailureTests/unsupportedVersion(reserved1:reserved2:)",
+      "UnknownVersionEnumerationTests/skipsUnknownVersion()"
+    ]
+  },
+  "reserved2ignored": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetRecordFailureTests/unsupportedVersion(reserved1:reserved2:)"
+    ]
+  },
+  "neverproduced": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "ClassMemberEnumerationTests/staticFunctions()",
+      "ClassMemberEnumerationTests/staticProperty()",
+      "ClientKindsTests/events()",
+      "ClientKindsTests/migrations()",
+      "ClientKindsTests/routes()",
+      "HandRegisteredTypeTests/existentialMetatype()",
+      "HandRegisteredTypeTests/mainActorProtocol()",
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetChangesTests/addressUsedAgain()",
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/unloadedImage()",
+      "LinkerSetEnumerationTests/functions()",
+      "LinkerSetEnumerationTests/otherKind()",
+      "LinkerSetEnumerationTests/otherTypeSameKind()",
+      "LinkerSetEnumerationTests/types()",
+      "LinkerSetEnumerationTests/values()",
+      "LinkerSetRecordEqualityTests/valueFoundAgain()",
+      "LinkerSetRecordFailureTests/matchingType()",
+      "LinkerSetSnapshotTests/otherKindsSnapshot()",
+      "LinkerSetSnapshotTests/snapshotMatchesFullRead()",
+      "MainActorEnumerationTests/functionOfMainActorType()",
+      "MainActorEnumerationTests/letOfMainActorType()",
+      "MainActorEnumerationTests/mainActorFunction()",
+      "READMEExamplesTests/usage()",
+      "ReadOnlyModuleTests/migrationsWrittenByAClientMacro()",
+      "ReadOnlyModuleTests/pluginsWrittenByLinkerSetEntry()",
+      "RuntimeOnlyWriterTests/recordsWrittenWithoutLinkerSets()",
+      "UniqueKeyRecordTests/keyedEventsAreRead()",
+      "UniqueKeyRecordTests/keyedFunctionIsRead()",
+      "UniqueKeyRecordTests/keyedRecordsAreRead()"
+    ]
+  },
+  "versionnotthrown": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetRecordFailureTests/unsupportedVersion(reserved1:reserved2:)"
+    ]
+  },
+  "misalignedoffset": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "ClientKindsTests/events()",
+      "ClientKindsTests/kindsStayApart()",
+      "ClientKindsTests/migrations()",
+      "ClientKindsTests/routes()",
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetChangesTests/addressUsedAgain()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/unloadedImage()",
+      "LinkerSetSectionContentsTests/misaligned()",
+      "LinkerSetSectionContentsTests/truncated()",
+      "LinkerSetSectionContentsTests/wholeRecordsOnly()",
+      "ReadOnlyModuleTests/migrationsWrittenByAClientMacro()",
+      "ReadOnlyModuleTests/pluginsWrittenByLinkerSetEntry()",
+      "RuntimeOnlyWriterTests/recordsWrittenWithoutLinkerSets()",
+      "UniqueKeyRecordTests/keyedEventsAreRead()"
+    ]
+  },
+  "halfsection": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "ClientKindsTests/events()",
+      "ClientKindsTests/kindsStayApart()",
+      "ClientKindsTests/migrations()",
+      "ClientKindsTests/routes()",
+      "ReadOnlyModuleTests/migrationsWrittenByAClientMacro()",
+      "ReadOnlyModuleTests/pluginsWrittenByLinkerSetEntry()",
+      "RuntimeOnlyWriterTests/recordsWrittenWithoutLinkerSets()",
+      "UniqueKeyRecordTests/keyedEventsAreRead()"
+    ]
+  },
+  "knownread": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/changedCountOverLoadedImages()"
+    ]
+  },
+  "generationignored": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetSnapshotTests/changesSnapshotIsCurrent()",
+      "LinkerSetSnapshotTests/emptyKind()",
+      "LinkerSetSnapshotTests/emptySlotKind()",
+      "LinkerSetSnapshotTests/unchangedIsNil()"
+    ]
+  },
+  "generationalwaysequal": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/changedCountOverLoadedImages()"
+    ]
+  },
+  "foreignkept": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetSnapshotTests/changesSnapshotIsCurrent()",
+      "LinkerSetSnapshotTests/otherKindsSnapshot()"
+    ]
+  },
+  "nothingskipped": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/changedCountOverLoadedImages()"
+    ]
+  },
+  "sameimageschanged": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/noGenerationSameImages()"
+    ]
+  },
+  "generationnil": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/seededImageLists()"
+    ]
+  },
+  "keptdropped": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetChangesTests/unloadedImage()"
+    ]
+  },
+  "addedkept": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetChangesTests/unloadedImage()"
+    ]
+  },
+  "removednone": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/addressUsedAgain()",
+      "LinkerSetChangesTests/noGenerationImageGone()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetChangesTests/unloadedImage()"
+    ]
+  },
+  "removedall": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/loaderOrder()",
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetChangesTests/unloadedImage()"
+    ]
+  },
+  "oldgeneration": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/sameImagesNewGeneration()",
+      "LinkerSetChangesTests/unloadedImage()",
+      "LinkerSetSnapshotTests/changesSnapshotIsCurrent()"
+    ]
+  },
+  "kindunfiltered": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/addedKindOnly()",
+      "LinkerSetChangesTests/addedWithoutAccessor()",
+      "LinkerSetChangesTests/changedCountOverLoadedImages()",
+      "LinkerSetChangesTests/emptySlotKind()",
+      "LinkerSetChangesTests/seededImageLists()",
+      "LinkerSetSnapshotTests/emptyKind()",
+      "LinkerSetSnapshotTests/emptySlotKind()",
+      "LinkerSetSnapshotTests/otherKindsSnapshot()",
+      "LinkerSetSnapshotTests/snapshotMatchesFullRead()"
+    ]
+  },
+  "equalignoreskind": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetRecordEqualityTests/differentFields()",
+      "LinkerSetRecordEqualityTests/equalityMatchesFields()"
+    ]
+  },
+  "equalignoresaccessor": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetRecordEqualityTests/differentAccessors()"
+    ]
+  },
+  "equalignorescontext": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetRecordEqualityTests/differentFields()",
+      "LinkerSetRecordEqualityTests/equalityMatchesFields()"
+    ]
+  },
+  "equalignoresreserved1": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetRecordEqualityTests/differentFields()"
+    ]
+  },
+  "equalignoresreserved2": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetRecordEqualityTests/differentFields()"
+    ]
+  }
+}

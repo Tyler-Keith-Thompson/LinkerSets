@@ -16,6 +16,10 @@
 #   way, and the images dyld does unmap hold no records. Checked by hand under Bazel:
 #   UnloadingLibraryTests passes with it, and the library's 2 records are still found after the
 #   last dlclose. LinkerSetChangesTests pins what a removed image means on lists built by hand.
+# - Not counting a load in the Mach-O add-image callback: only an image loaded after a snapshot
+#   shows it, and the mutation workspace's `swift build --build-tests` doesn't build the shared
+#   libraries LinkerSetsDynamicTests opens, so that target can't be in TESTS. Checked by hand under
+#   Bazel: FollowingLoadsTests fails with it (changes(since:) gives nil after the dlopen).
 #
 # The ELF, Wasm and COFF readers aren't compiled on the Mac, so they take no mutants here; their
 # walks over hand-built bytes are tested on every platform they build for.
@@ -24,7 +28,7 @@
 # mutant schema (a run-time switch around an expression or statement) cannot change. The layout
 # tests in LinkerSetsTests pin each field's size, stride, alignment and offset instead.
 
-TESTS = ["LinkerSetsTests", "LinkerSetsDynamicTests"]
+TESTS = ["LinkerSetsTests"]
 
 K = "LinkerSetKind.swift"
 S = "LinkerSet.swift"
@@ -59,21 +63,20 @@ MUTANTS = [
     Mutant("halfsection", M, "Int(size)", "Int(size) / 2"),
     Mutant("mainimageonly", M, 'observed.identities.append(.init(address: address, instance: observed.generation.loads, name: ""))',
            'if observed.identities.isEmpty { observed.identities.append(.init(address: address, instance: observed.generation.loads, name: "")) }', mode="stmt"),
-    Mutant("knownread", M, "known.contains(identity) ? nil : records", "false ? nil : records"),
-    Mutant("loadsuncounted", M, "loads: observed.generation.loads &+ 1", "loads: observed.generation.loads"),
+    Mutant("knownread", M, "known.contains(identity)", "false"),
 
     # Snapshots and changes: an unchanged generation is no change, a foreign kind's snapshot holds
     # nothing, known images keep their records, and gone images' records are removed.
     Mutant("generationignored", C, "if let generation = previous.generation, generation == LinkerSetSection.generation { return nil }", "", mode="stmt"),
     Mutant("generationalwaysequal", C, "generation == LinkerSetSection.generation", "true"),
-    Mutant("foreignkept", C, "snapshot.kind == kind ? snapshot :", "true ? snapshot :"),
-    Mutant("nothingskipped", C, "skipping: previous.identities", "skipping: []"),
+    Mutant("foreignkept", C, "snapshot.kind == kind", "true"),
+    Mutant("nothingskipped", C, "previous.identities", "[]"),
     Mutant("sameimageschanged", N, "guard loaded.generation != nil || !lists(sameImagesAs: loaded) else { return nil }", "", mode="stmt"),
-    Mutant("generationnil", N, "guard loaded.generation != nil ||", "guard false ||"),
-    Mutant("keptdropped", N, "?? previous[image.identity]", "?? nil"),
-    Mutant("addedkept", N, "filter { $0.0.records != nil }", "filter { _ in true }"),
-    Mutant("removednone", N, "images.filter { !mapped.contains($0.identity) }", "images.filter { _ in false }"),
-    Mutant("removedall", N, "images.filter { !mapped.contains($0.identity) }", "images"),
-    Mutant("oldgeneration", N, "snapshot: LinkerSetSnapshot(kind: kind, generation: loaded.generation", "snapshot: LinkerSetSnapshot(kind: kind, generation: generation"),
-    Mutant("kindunfiltered", N, "let records = records.filter { $0.belongs(to: kind) }", "let records = records", mode="stmt"),
+    Mutant("generationnil", N, "loaded.generation != nil", "false"),
+    Mutant("keptdropped", N, "previous[image.identity]", "nil"),
+    Mutant("addedkept", N, "$0.0.records != nil", "true"),
+    Mutant("removednone", N, "!mapped.contains($0.identity)", "false"),
+    Mutant("removedall", N, "!mapped.contains($0.identity)", "true"),
+    Mutant("oldgeneration", N, "loaded.generation", "generation", nth=2),
+    Mutant("kindunfiltered", N, "records.filter { $0.belongs(to: kind) }", "records"),
 ]

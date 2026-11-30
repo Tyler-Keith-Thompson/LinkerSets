@@ -23,7 +23,7 @@ enum UnmappedFixtures {
 @Suite("Records of a library the loader unmaps", .serialized, .timeLimit(.minutes(1)))
 struct UnmappedLibraryTests {
     @Test("Each record removed with an unmapped library equals the record added when it was opened",
-          .enabled(if: unmappedLibraryPath() != nil, "Bazel builds the C library; SwiftPM doesn't"))
+          .enabled(if: underBazel(), "Bazel builds the C library; SwiftPM doesn't"))
     func removedEqualsAdded() throws {
         let sut = LinkerSet<Int>(kind: LinkerSetKind(rawValue: 0x756E_6D31))
         let path = try #require(unmappedLibraryPath())
@@ -44,7 +44,7 @@ struct UnmappedLibraryTests {
     }
 
     @Test("Records of one kind with a zero context in different images are not equal",
-          .enabled(if: unmappedLibraryPath() != nil, "Bazel builds the C library; SwiftPM doesn't"))
+          .enabled(if: underBazel(), "Bazel builds the C library; SwiftPM doesn't"))
     func differentImages() throws {
         let sut = LinkerSet<Int>(kind: LinkerSetKind(rawValue: 0x756E_6D31))
         let path = try #require(unmappedLibraryPath())
@@ -61,8 +61,14 @@ struct UnmappedLibraryTests {
     }
 }
 
-/// The C library, under Bazel in the test's runfiles (the swift_test's `data`), or `nil` where it
-/// isn't built (SwiftPM). Fixture plumbing, not an assertion.
+/// Whether Bazel runs the test, and so built the C library into its runfiles. Under SwiftPM the
+/// tests are disabled; under Bazel a missing library fails them rather than skipping them.
+fileprivate func underBazel() -> Bool {
+    getenv("TEST_SRCDIR") != nil
+}
+
+/// The C library in the test's runfiles (the swift_test's `data`), or `nil` when it isn't there.
+/// Fixture plumbing, not an assertion.
 fileprivate func unmappedLibraryPath() -> String? {
     guard let runfiles = getenv("RUNFILES_DIR") ?? getenv("TEST_SRCDIR") else { return nil }
     let workspace = getenv("TEST_WORKSPACE").map { String(cString: $0) } ?? "_main"

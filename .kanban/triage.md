@@ -84,10 +84,11 @@ release builds, dead stripping, static and dynamic linking and `dlopen`.
 - D4. Requests for a new client-specific record kind built into the library → reject; clients
   declare their own kind on top of the library's (In scope), and the library ships only the
   mechanism.
+- D5. "Lower the minimum deployment targets for adopters" → reject. The owner doesn't need older
+  OS versions: the targets (today macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2) may rise as
+  far as the implementation needs, and raising them needs no owner decision.
 
 ## Open questions
-- Q1. Minimum deployment targets: the template defaults are macOS 15, iOS 18, tvOS 18, watchOS 11,
-  visionOS 2. Do they stay, or go lower for Traffluent's adopters?
 - Q2. Which platforms get real CI runs (Android emulator, Windows, watchOS arm64_32
   device or simulator) versus cross-compile-only, and is cross-compile-only enough to claim support?
 - Q3. Do records from a `dlopen`ed image that is later `dlclose`d disappear from enumeration, and

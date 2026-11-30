@@ -180,7 +180,7 @@ grep -E '^ *\\.(target|executableTarget|testTarget|macro)\\(name: "' "$manifest"
 done | LC_ALL=C sort > "$bundled"
 # One `Target: .enableExperimentalFeature("Name")` line per language feature among a target's
 # swiftSettings.
-features="$6"
+features="$5"
 enabled="${TEST_TMPDIR:-/tmp}/enabled.txt"
 settings="${TEST_TMPDIR:-/tmp}/settings.txt"
 LC_ALL=C sort "$features" > "$enabled"
@@ -196,7 +196,7 @@ grep -E '^ *\\.(target|executableTarget|testTarget|macro)\\(name: "' "$manifest"
 done | LC_ALL=C sort > "$settings"
 # Each test target's `wasi: [...]` entries, and the files of its directory (`path:`, else
 # Tests/<name>) among its Bazel sources that hold an exit test, as `Target: file` lines.
-sources="$5"
+sources="$6"
 declared="${TEST_TMPDIR:-/tmp}/declared.txt"
 found="${TEST_TMPDIR:-/tmp}/found.txt"
 tab=$(printf '\\t')
@@ -291,12 +291,12 @@ def _swiftpm_manifest_test_impl(ctx):
     runner = ctx.actions.declare_file(ctx.label.name + ".sh")
     ctx.actions.write(
         runner,
-        '#!/bin/sh\nexec "{}" "{}" "{}" "{}" "{}" "{}" "{}" "{}"\n'.format(checker.short_path, ctx.file.manifest.short_path, expected.short_path, products.short_path, resources.short_path, sources.short_path, features.short_path, shared.short_path),
+        '#!/bin/sh\nexec "{}" "{}" "{}" "{}" "{}" "{}" "{}" "{}"\n'.format(checker.short_path, ctx.file.manifest.short_path, expected.short_path, products.short_path, resources.short_path, features.short_path, sources.short_path, shared.short_path),
         is_executable = True,
     )
     return [DefaultInfo(
         executable = runner,
-        runfiles = ctx.runfiles(files = [checker, expected, products, resources, sources, features, shared, ctx.file.manifest], transitive_files = source_files),
+        runfiles = ctx.runfiles(files = [checker, expected, products, resources, features, sources, shared, ctx.file.manifest], transitive_files = source_files),
     )]
 
 swiftpm_manifest_test = rule(

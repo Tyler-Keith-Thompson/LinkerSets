@@ -206,7 +206,8 @@ can't drift from the code.
 | `just docs` | The DocC site into `.build/docs` |
 | `just generate` | An Xcode project from the Bazel graph, in `xcode/` |
 
-`AGENTS.md` describes the layout, the workflow and the house rules in full.
+`AGENTS.md` describes the layout, the workflow and the house rules; `docs/agents/` holds its
+step-by-step how-tos.
 
 ## License
 

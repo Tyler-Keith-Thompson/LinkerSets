@@ -64,7 +64,9 @@ def swift_library(name, features = [], copts = [], **kwargs):
 
 # Tests link the way release builds of a program do, dead-stripping what nothing references:
 # --gc-sections on Linux, -dead_strip on macOS. So every test binary, debug and release, proves
-# that the records in LinkerSets' section survive.
+# that the records in LinkerSets' section survive. Not the template's --export-dynamic on Linux
+# (for IssueReporting, which this project doesn't use): it would make every symbol a root and
+# keep what --gc-sections should strip.
 _TEST_LINKOPTS = select({
     "@platforms//os:linux": ["-Wl,--gc-sections"],
     "@platforms//os:macos": ["-Wl,-dead_strip"],

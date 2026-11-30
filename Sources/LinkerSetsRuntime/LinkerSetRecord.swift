@@ -96,6 +96,12 @@ public struct LinkerSetRecord {
         reserved1 == 0 && reserved2 == 0
     }
 
+    /// Whether a set of `kind` holds this record: it is of that kind, which isn't the empty slot's,
+    /// has an accessor, and has a layout this version reads.
+    func belongs(to kind: LinkerSetKind) -> Bool {
+        kind != .emptySlot && self.kind == kind && accessor != nil && isSupportedVersion
+    }
+
     /// The value this record produces as a `Value`.
     ///
     /// - Parameter type: The type to ask the record's accessor for.

@@ -23,6 +23,9 @@ them at run time. None reads Swift's runtime metadata or looks a symbol up by na
 | macOS, a shared library linked at launch | `LinkerSetsDynamicTests`: `LinkedLibraryTests` | `just test` (Bazel only) |
 | macOS, a library loaded with `dlopen` after the first read | `LinkerSetsDynamicTests`: `LoadedLibraryTests` | `just test`, `just spm-test` |
 | macOS and Linux, a library opened and closed in a loop while another thread reads (on Linux, glibc's `libanl`, which the loader unmaps) | `LinkerSetsDynamicTests`: `UnloadingLibraryTests` | `just test`, `just spm-test`, CI's Linux jobs |
+| macOS and Linux, a library opened with `dlopen` after a snapshot, found by `changes(since:)` | `LinkerSetsDynamicTests`: `FollowingLoadsTests` | `just test`, `just spm-test`, CI's Linux jobs |
+| Linux, a library the loader unmaps after a snapshot (glibc's `libanl`), gone from the next one | `LinkerSetsDynamicTests`: `UnloadingLibraryTests` | `just test`, `just spm-test`, CI's Linux jobs |
+| Every platform, removed, added and reused images, on image lists built by hand | `LinkerSetsTests`: `LinkerSetChangesTests` | Every run of `LinkerSetsTests` |
 | iOS simulator, inside an app's bundle | `LinkerSetsTestsSimulator` | `just test` on a Mac |
 | tvOS, watchOS and visionOS simulators, Mac Catalyst | `LinkerSetsTests`, `LinkerSetsPerformanceTests`, `LinkerSetsDynamicTests` (`dlopen`) | `just apple-test` |
 | watchOS devices, 32-bit arm64_32, compiled | `LinkerSetRecordLayoutTests` (the 20-byte record) | `just apple-test` |
@@ -94,3 +97,38 @@ plug-ins once and keep them open; a library opened with `RTLD_NODELETE` stays ma
 library without Swift code (a C library) is safe while another thread reads: the walk never touches
 an image that is going away.
 
+### Following loads and unloads
+
+A program that loads plug-ins while it runs can keep a
+``/LinkerSetsRuntime/LinkerSetSnapshot`` and ask
+``/LinkerSetsRuntime/LinkerSet/changes(since:)`` what changed, rather than reading every image
+again. It returns `nil` when no image was loaded or unloaded. Otherwise it returns a
+``/LinkerSetsRuntime/LinkerSetChanges``: the records of the images loaded since, the records of the
+images unloaded since, and the snapshot to keep for next time. Only the new images' records are
+read.
+
+| Format | Telling whether images changed | An image's identity |
+|---|---|---|
+| Mach-O | O(1): a count of loads and unloads the image callbacks keep under the same lock as the image list | The header's address and the load count when dyld added it, so an image mapped where an unloaded one was is a new image |
+| ELF (Linux, Android 11 and later) | O(1): `dlpi_adds` and `dlpi_subs` from the first image `dl_iterate_phdr` reports, which stops the walk there | The program headers' address, the load bias and the path |
+| ELF (Android before 11) | O(*m*) in the images: bionic's `dl_phdr_info` has no counts, so the image list is compared with the snapshot's | As above |
+| COFF | O(*m*) in the modules: Windows has no count a program can read, so the `K32EnumProcessModules` list is compared with the snapshot's, each module pinned while its headers are read | The base address, and the PE header's `TimeDateStamp` and `SizeOfImage` |
+| WebAssembly | O(1), and always `nil`: the program is one module, and nothing loads or unloads | |
+
+A load and an unload between two checks can leave the image list as it was. The changes are then
+empty, and their snapshot records the new count, so the next check is O(1) again.
+
+What counts as removed depends on the loader. dyld never unmaps an image that holds Swift code, so
+on Apple platforms a closed library with records stays mapped and is never reported removed.
+Linux and Android report a library removed once the loader unmaps it, but the caution in "Records
+of a closed library" still holds there: the Swift runtime keeps the library's metadata, and the
+process can crash afterwards whatever LinkerSets does. ``/LinkerSetsRuntime/LinkerSetChanges/removed``
+holds such an image's records so a program can tell what went away, by kind and context, but their
+accessors point into unmapped memory, so never ask them for a value. Values read from them earlier
+may point into that image as well. Windows is expected to report a DLL removed once it is freed,
+with the same caution for a DLL holding Swift code; no test loads or frees one there yet.
+
+On ELF and Windows an image is known by its address with its path (ELF) or its PE time stamp and
+size (Windows). A library rebuilt in place, unloaded and loaded again at the same address with the
+same path, or time stamp and size, counts as the image it replaced: its new records aren't read,
+and the snapshot keeps the old ones. Don't rebuild a library a running program has loaded.

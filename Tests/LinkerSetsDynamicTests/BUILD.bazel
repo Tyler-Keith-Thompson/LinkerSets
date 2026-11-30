@@ -24,6 +24,7 @@ swift_library(
     visibility = ["//:__pkg__"],
     deps = [
         "//Sources/LinkerSets",
+        "//Sources/LinkerSetsRuntime",
     ],
 )
 
@@ -36,6 +37,7 @@ swift_test(
     data = [
         "//Sources/ExampleLoadedPlugins:SharedLibrary",
         "//Sources/ExampleUnloadedPlugins:SharedLibrary",
+        "//Sources/ExampleAddedPlugins:SharedLibrary",
     ],
     deps = [
         ":LinkerSetsDynamicTestsLibrary",
@@ -58,6 +60,7 @@ macos_unit_test(
     data = [
         "//Sources/ExampleLoadedPlugins:SharedLibrary",
         "//Sources/ExampleUnloadedPlugins:SharedLibrary",
+        "//Sources/ExampleAddedPlugins:SharedLibrary",
     ],
     deps = [
         ":LinkerSetsDynamicTestsLibrary",

@@ -19,4 +19,5 @@ EXAMPLE_PACKAGES = [
     "Sources/ExampleDiscovery",
     "Sources/ExampleDiscoveryMacros",
     "Sources/ExampleSessions",
+    "Sources/ExampleAddedPlugins",
 ]

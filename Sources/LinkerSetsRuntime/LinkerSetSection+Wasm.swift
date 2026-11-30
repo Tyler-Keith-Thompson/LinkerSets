@@ -15,15 +15,30 @@ private let emptySlot: LinkerSetRecord.Literal = (0, 0, { _, _, _, _ in false },
 @_extern(c, "__stop_linker_sets") nonisolated(unsafe) private var sectionStop: UInt8
 
 extension LinkerSetSection {
-    /// Every record in the module's section, in the order the linker laid them out.
+    /// The program's one module, with its records unless `known` holds it, in the order the linker
+    /// laid them out.
     ///
     /// A WebAssembly program is one statically linked module, so the bounds cover every record it
-    /// holds.
-    static func records() -> [LinkerSetRecord] {
+    /// holds, and nothing is ever loaded or unloaded: the generation never changes.
+    ///
+    /// - Complexity: O(*n*) in the records read.
+    static func images(skipping known: Set<LoadedImages.Image.Identity>) -> LoadedImages {
+        let identity = LoadedImages.Image.Identity(address: 0, instance: 0, name: "")
+        guard !known.contains(identity) else {
+            return LoadedImages(generation: generation, images: [.init(identity: identity, records: nil)])
+        }
         let start = withUnsafePointer(to: &sectionStart) { UnsafeRawPointer($0) }
         let stop = withUnsafePointer(to: &sectionStop) { UnsafeRawPointer($0) }
         // A stop below the start would be a broken linker; read nothing rather than trap.
-        return records(in: UnsafeRawBufferPointer(start: start, count: max(0, stop - start)))
+        let records = records(in: UnsafeRawBufferPointer(start: start, count: max(0, stop - start)))
+        return LoadedImages(generation: generation, images: [.init(identity: identity, records: records)])
+    }
+
+    /// The module's generation, which never changes, as nothing loads or unloads.
+    ///
+    /// - Complexity: O(1).
+    static var generation: LoadedImages.Generation? {
+        LoadedImages.Generation(loads: 1, unloads: 0)
     }
 }
 #endif

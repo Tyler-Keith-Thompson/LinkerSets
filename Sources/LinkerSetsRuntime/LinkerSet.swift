@@ -25,6 +25,8 @@
 /// during a read is in it whole or not at all. Don't `dlclose` a library that holds Swift code:
 /// dyld keeps such an image mapped, and on Linux and Android the Swift runtime still refers to its
 /// metadata after the loader unmaps it, as a record read from it refers to its accessor.
+/// To follow loads and unloads without reading every image again, keep a ``snapshot`` and ask
+/// ``changes(since:)``.
 /// Records come back image by image in the loader's order, and within an image in the order the
 /// linker laid them out, so two reads with no load between them return the same records in the
 /// same order.
@@ -59,7 +61,7 @@ public struct LinkerSet<Value>: Sendable {
     /// - Complexity: O(*n*) in the number of records of every kind in every loaded image.
     public var records: [LinkerSetRecord] {
         guard kind != .emptySlot else { return [] }
-        return LinkerSetSection.records().filter { $0.kind == kind && $0.accessor != nil && $0.isSupportedVersion }
+        return LinkerSetSection.records().filter { $0.belongs(to: kind) }
     }
 
     /// The value of each record that produces a `Value`, in the order of ``records``.

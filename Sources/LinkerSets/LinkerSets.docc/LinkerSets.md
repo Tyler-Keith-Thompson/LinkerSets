@@ -49,5 +49,7 @@ how.
 ### Finding records
 
 LinkerSets re-exports ``/LinkerSetsRuntime``, which holds ``/LinkerSetsRuntime/LinkerSet``,
-``/LinkerSetsRuntime/LinkerSetRecord`` and ``/LinkerSetsRuntime/LinkerSetKind``. A module that only
+``/LinkerSetsRuntime/LinkerSetRecord`` and ``/LinkerSetsRuntime/LinkerSetKind``, with
+``/LinkerSetsRuntime/LinkerSetSnapshot`` and ``/LinkerSetsRuntime/LinkerSetChanges`` for following
+libraries loaded and unloaded later. A module that only
 reads records depends on LinkerSetsRuntime alone and builds no macros.

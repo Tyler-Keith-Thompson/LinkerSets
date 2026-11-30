@@ -35,6 +35,7 @@ let sharedLibraries: [Product] = wasiTests != nil ? [] : [
     .library(name: "ExampleDynamicPlugins", type: .dynamic, targets: ["ExampleDynamicPlugins"]),
     .library(name: "ExampleLoadedPlugins", type: .dynamic, targets: ["ExampleLoadedPlugins"]),
     .library(name: "ExampleUnloadedPlugins", type: .dynamic, targets: ["ExampleUnloadedPlugins"]),
+    .library(name: "ExampleAddedPlugins", type: .dynamic, targets: ["ExampleAddedPlugins"]),
 ]
 
 let dependencies: [Package.Dependency] = [
@@ -61,6 +62,7 @@ let targets: [Target] = [
     .target(name: "ExampleDiscovery", dependencies: ["LinkerSetsRuntime", "ExampleDiscoveryMacros"], exclude: bazelFiles),
     .target(name: "ExampleSessions", dependencies: ["LinkerSetsRuntime", "ExampleDiscovery"], exclude: bazelFiles),
     .target(name: "ExampleUnloadedPlugins", dependencies: ["LinkerSets"], exclude: bazelFiles),
+    .target(name: "ExampleAddedPlugins", dependencies: ["LinkerSets"], exclude: bazelFiles),
     // Discovery: compiler plugin
     .macro(name: "LinkerSetsMacros", dependencies: ["LinkerSetsMacroSupport", .product(name: "SwiftCompilerPlugin", package: "swift-syntax"), .product(name: "SwiftSyntaxMacros", package: "swift-syntax")], exclude: bazelFiles),
     // Examples: compiler plugin
@@ -76,7 +78,7 @@ let targets: [Target] = [
     .target(name: "LinkerSetsTestSupport", path: "Tests/LinkerSetsTestSupport", exclude: bazelFiles),
 
     .testTarget(name: "LinkerSetsTests", dependencies: ["LinkerSets", "LinkerSetsRuntime", "ExampleCatalog", "ExampleManyRecords", "ExampleRoutes", "ExampleMigrations", "ExampleEvents", "ExamplePlugins", "ExampleSessions", "LinkerSetsTestSupport", .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], exclude: testExcludes(["BUILD.bazel", "Performance"], wasi: [])),
-    .testTarget(name: "LinkerSetsDynamicTests", dependencies: ["LinkerSets"], exclude: testExcludes(["BUILD.bazel", "LinkedSharedLibraries"], wasi: []), swiftSettings: [.enableExperimentalFeature("Extern")]),
+    .testTarget(name: "LinkerSetsDynamicTests", dependencies: ["LinkerSets", "LinkerSetsRuntime"], exclude: testExcludes(["BUILD.bazel", "LinkedSharedLibraries"], wasi: []), swiftSettings: [.enableExperimentalFeature("Extern")]),
     .testTarget(name: "LinkerSetsMacrosTests", dependencies: ["LinkerSetsMacros", "LinkerSetsTestSupport", .product(name: "PropertyBased", package: "swift-property-based"), "ExampleRoutesMacros", "ExampleEventsMacros", "ExampleDiscoveryMacros", "LinkerSetsMacroSupport", .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"), .product(name: "SwiftSyntaxMacros", package: "swift-syntax"), .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"), .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax")], exclude: testExcludes(bazelFiles, wasi: [])),
 
     // Speed-reliant tests, split from the target of the same module (PERFORMANCE_TESTS in scripts/modules.py).

@@ -7,24 +7,36 @@ extension LinkerSetSection {
     /// section names are at most 8 bytes.
     static let imageSectionName = Array(".lnkset".utf8)
 
-    /// Every record in every module the process has loaded, module by module in the loader's
-    /// order, and within a module in the order the linker laid them out. A module freed during the
-    /// walk is read whole or left out.
-    static func records() -> [LinkerSetRecord] {
+    /// Every module the process has loaded, in the loader's order, with the records of each one
+    /// `known` doesn't hold, in the order the linker laid them out. A module freed during the walk
+    /// is read whole or left out. Windows keeps no count of loads and unloads, so the generation is
+    /// `nil`.
+    ///
+    /// - Complexity: O(*m* + *n*), *m* the modules and *n* the size of the sections read.
+    static func images(skipping known: Set<LoadedImages.Image.Identity>) -> LoadedImages {
         // K32EnumProcessModules (psapi, exported by kernel32) lists the loaded modules, the
         // program and its DLLs, as dyld's image list does on Apple platforms; each module's
         // handle is its base address, where its PE headers begin. No symbol is looked up by name.
-        modules().flatMap { (base: UnsafeRawPointer) -> [LinkerSetRecord] in
+        let images = modules().compactMap { (base: UnsafeRawPointer) -> LoadedImages.Image? in
             // A module freed after the list was taken would leave `base` pointing at unmapped
             // memory. GetModuleHandleExW takes a reference on the module mapped at that address, if
             // one still is, so it stays mapped while its headers are read; FreeLibrary drops it.
             var module: HMODULE?
             guard GetModuleHandleExW(DWORD(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS), base.assumingMemoryBound(to: WCHAR.self), &module),
-                  let module else { return [] }
+                  let module else { return nil }
             defer { FreeLibrary(module) }
-            return records(inImageAt: UnsafeRawPointer(module))
+            let image = UnsafeRawPointer(module)
+            guard let identity = identity(ofImageAt: image) else { return nil }
+            return LoadedImages.Image(identity: identity, records: known.contains(identity) ? nil : records(inImageAt: image))
         }
+        return LoadedImages(generation: generation, images: images)
     }
+
+    /// Windows keeps no count of loads and unloads that a program can read, so there is none:
+    /// telling whether modules changed takes a walk of the module list.
+    ///
+    /// - Complexity: O(1).
+    static var generation: LoadedImages.Generation? { nil }
 
     private static func modules() -> [UnsafeRawPointer] {
         let process = GetCurrentProcess()
@@ -37,6 +49,20 @@ extension LinkerSetSection {
         guard K32EnumProcessModules(process, &handles, size, &needed) else { return [] }
         return handles.prefix(Int(min(needed, size)) / MemoryLayout<HMODULE?>.stride)
             .compactMap { $0.map { UnsafeRawPointer($0) } }
+    }
+
+    /// The identity of the PE image mapped at `base`: its address, and the file header's
+    /// `TimeDateStamp` (at 4) with the optional header's `SizeOfImage` (at 56, in PE32 and PE32+
+    /// alike), which tell it from another DLL mapped at that address after it was freed, unless the two share
+    /// both. `nil`
+    /// when the image has no PE signature.
+    private static func identity(ofImageAt base: UnsafeRawPointer) -> LoadedImages.Image.Identity? {
+        let ntHeaders = Int(base.loadUnaligned(fromByteOffset: 0x3C, as: UInt32.self))
+        guard base.loadUnaligned(fromByteOffset: ntHeaders, as: UInt32.self) == 0x0000_4550 else { return nil }  // "PE\0\0"
+        let fileHeader = ntHeaders + 4
+        let timeDateStamp = UInt64(base.loadUnaligned(fromByteOffset: fileHeader + 4, as: UInt32.self))
+        let sizeOfImage = UInt64(base.loadUnaligned(fromByteOffset: fileHeader + 20 + 56, as: UInt32.self))
+        return .init(address: UInt(bitPattern: base), instance: timeDateStamp << 32 | sizeOfImage, name: "")
     }
 
     /// The records in the `.lnkset` section of the PE image mapped at `base`, read from its

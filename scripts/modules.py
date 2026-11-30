@@ -132,6 +132,7 @@ MODULES = [
     ("ExampleDiscovery", "Examples", "A client of LinkerSetsRuntime alone that writes records: its @Discoverable(kind:) and #discoverableRecord macros, whose plugin is ExampleDiscoveryMacros.", ["LinkerSetsRuntime", "ExampleDiscoveryMacros"]),
     ("ExampleSessions", "Examples", "A module that writes a few records through ExampleDiscovery's @Discoverable, with no dependency on LinkerSets.", ["LinkerSetsRuntime", "ExampleDiscovery"]),
     ("ExampleUnloadedPlugins", "Examples", "Records in a shared library the test program opens and closes in a loop while it reads.", ["LinkerSets"]),
+    ("ExampleAddedPlugins", "Examples", "Records of two kinds in a shared library the test program opens with dlopen after a snapshot, to follow the load.", ["LinkerSets"]),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -147,7 +148,7 @@ IOS_MINIMUM = "18.0"
 # so neither they nor their dependencies ship in `import LinkerSets`. Only executables, test
 # targets and other example modules may depend on one. A compiler plugin (MACROS) an example module
 # uses is listed here too: plugins ship nothing anyway, and the listing lets only examples use it.
-EXAMPLE_MODULES = ["ExampleRoutes", "ExampleMigrations", "ExampleEvents", "ExamplePlugins", "ExampleRoutesMacros", "ExampleMigrationsMacros", "ExampleEventsMacros", "ExampleDynamicPlugins", "ExampleLoadedPlugins", "ExampleCatalog", "ExampleRoutesKind", "ExampleManyRecords", "ExampleUnloadedPlugins", "ExampleDiscovery", "ExampleDiscoveryMacros", "ExampleSessions"]
+EXAMPLE_MODULES = ["ExampleRoutes", "ExampleMigrations", "ExampleEvents", "ExamplePlugins", "ExampleRoutesMacros", "ExampleMigrationsMacros", "ExampleEventsMacros", "ExampleDynamicPlugins", "ExampleLoadedPlugins", "ExampleCatalog", "ExampleRoutesKind", "ExampleManyRecords", "ExampleUnloadedPlugins", "ExampleDiscovery", "ExampleDiscoveryMacros", "ExampleSessions", "ExampleAddedPlugins"]
 
 # Example modules also built as shared libraries, by name from EXAMPLE_MODULES: fixtures for tests
 # of code that sits in an image of its own, a library the program links at launch or opens with
@@ -158,7 +159,7 @@ EXAMPLE_MODULES = ["ExampleRoutes", "ExampleMigrations", "ExampleEvents", "Examp
 # module's swift_library, on macOS and Linux alone, and //:package_swift_test compares the two.
 # A test target uses one through LINKED_SHARED_LIBRARIES or LOADED_SHARED_LIBRARIES, never among
 # its dependencies, which would link the module into the test program and its records with it.
-SHARED_LIBRARIES = ["ExampleDynamicPlugins", "ExampleLoadedPlugins", "ExampleUnloadedPlugins"]
+SHARED_LIBRARIES = ["ExampleDynamicPlugins", "ExampleLoadedPlugins", "ExampleUnloadedPlugins", "ExampleAddedPlugins"]
 
 # Shared libraries (SHARED_LIBRARIES) a test target links at launch, by test target name: the
 # program records each as a library it needs, so the loader maps it before the tests run. Bazel
@@ -178,7 +179,7 @@ LINKED_TESTS_DIRECTORY = "LinkedSharedLibraries"
 # The test program doesn't link them; it finds the file at run time: under Bazel in its runfiles
 # (`data`, at Sources/<name>/lib<name>.<extension> under $TEST_SRCDIR/$TEST_WORKSPACE), under
 # SwiftPM beside its own test bundle or binary, where SwiftPM builds every product.
-LOADED_SHARED_LIBRARIES = {"LinkerSetsDynamicTests": ["ExampleLoadedPlugins", "ExampleUnloadedPlugins"]}
+LOADED_SHARED_LIBRARIES = {"LinkerSetsDynamicTests": ["ExampleLoadedPlugins", "ExampleUnloadedPlugins", "ExampleAddedPlugins"]}
 
 # Modules offered as products of their own but left out of the umbrella, by name from MODULES:
 # ones an adopter imports on purpose rather than with `import LinkerSets`, such as a test-support
@@ -272,9 +273,11 @@ EXECUTABLES = [
 # holds tests. (name, dependencies)
 TEST_TARGETS = [
     (f"{PROJECT}Tests", [PROJECT, "LinkerSetsRuntime", "ExampleCatalog", "ExampleManyRecords", "ExampleRoutes", "ExampleMigrations", "ExampleEvents", "ExamplePlugins", "ExampleSessions", TEST_SUPPORT, "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
-    # Links ExampleDynamicPlugins at launch (under Bazel) and opens ExampleLoadedPlugins with dlopen
-    # (LINKED_SHARED_LIBRARIES, LOADED_SHARED_LIBRARIES), so depends on neither.
-    ("LinkerSetsDynamicTests", [PROJECT]),
+    # Links ExampleDynamicPlugins at launch (under Bazel) and opens ExampleLoadedPlugins,
+    # ExampleUnloadedPlugins and ExampleAddedPlugins with dlopen (LINKED_SHARED_LIBRARIES,
+    # LOADED_SHARED_LIBRARIES), so depends on none of them. LinkerSetsRuntime for @testable access
+    # to the images a snapshot holds.
+    ("LinkerSetsDynamicTests", [PROJECT, "LinkerSetsRuntime"]),
     ("LinkerSetsMacrosTests", ["LinkerSetsMacros", TEST_SUPPORT, "swift-property-based/PropertyBased", "ExampleRoutesMacros", "ExampleEventsMacros", "ExampleDiscoveryMacros", "LinkerSetsMacroSupport", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros", "swift-syntax/SwiftSyntaxMacrosGenericTestSupport", "swift-syntax/SwiftSyntaxMacroExpansion"]),
 ]
 

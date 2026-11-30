@@ -11,27 +11,52 @@ private func dl_iterate_phdr(
 ) -> Int32
 
 extension LinkerSetSection {
-    /// Every record in every image the loader has mapped, image by image in the loader's order
-    /// (the program, then its libraries, then each `dlopen`ed image as it was loaded), and within
-    /// an image in the order the linker laid them out.
+    /// Every image the loader has mapped, in its order (the program, then its libraries, then
+    /// each `dlopen`ed image as it was loaded), with the records of each one `known` doesn't hold,
+    /// in the order the linker laid them out, and the loader's count of loads and unloads.
     ///
     /// Each image's records are the LinkerSets notes in its `PT_NOTE` segments; see
     /// ``LinkerSetRecord/Note``.
-    static func records() -> [LinkerSetRecord] {
-        var records: [LinkerSetRecord] = []
-        withUnsafeMutablePointer(to: &records) { records in
+    ///
+    /// - Complexity: O(*m* + *n*), *m* the images and *n* the size of the note segments read.
+    static func images(skipping known: Set<LoadedImages.Image.Identity>) -> LoadedImages {
+        var walk = ImageWalk(known: known)
+        withUnsafeMutablePointer(to: &walk) { walk in
             // The loader holds its lock while it calls back, so the callback only copies records
             // out; no accessor runs until it returns.
-            _ = dl_iterate_phdr({ info, _, context in
-                guard let info, let context else { return 0 }
-                let records = context.assumingMemoryBound(to: [LinkerSetRecord].self)
-                for segment in ProgramHeader.notes(of: UnsafeRawPointer(info)) {
-                    records.pointee += LinkerSetSection.records(inNotes: segment)
+            _ = dl_iterate_phdr({ pointer, size, context in
+                guard let pointer, let context else { return 0 }
+                let walk = context.assumingMemoryBound(to: ImageWalk.self)
+                let info = UnsafeRawPointer(pointer)
+                if walk.pointee.images.isEmpty {
+                    walk.pointee.generation = ImageInfo.generation(of: info, size: size)
                 }
+                let identity = ImageInfo.identity(of: info)
+                let records = walk.pointee.known.contains(identity)
+                    ? nil
+                    : ProgramHeader.notes(of: info).flatMap { LinkerSetSection.records(inNotes: $0) }
+                walk.pointee.images.append(.init(identity: identity, records: records))
                 return 0
-            }, UnsafeMutableRawPointer(records))
+            }, UnsafeMutableRawPointer(walk))
         }
-        return records
+        return LoadedImages(generation: walk.generation, images: walk.images)
+    }
+
+    /// The loader's count of loads and unloads (`dlpi_adds`, `dlpi_subs`), or `nil` from a loader
+    /// whose `dl_phdr_info` doesn't hold them (bionic before Android 11).
+    ///
+    /// - Complexity: O(1): the walk stops at its first image.
+    static var generation: LoadedImages.Generation? {
+        var generation: LoadedImages.Generation?
+        withUnsafeMutablePointer(to: &generation) { generation in
+            _ = dl_iterate_phdr({ info, size, context in
+                guard let info, let context else { return 1 }
+                context.assumingMemoryBound(to: LoadedImages.Generation?.self).pointee = ImageInfo.generation(of: UnsafeRawPointer(info), size: size)
+                // Nonzero stops the walk: every image's dl_phdr_info holds the same counts.
+                return 1
+            }, UnsafeMutableRawPointer(generation))
+        }
+        return generation
     }
 
     /// The records in a note segment's bytes: the descriptors of its LinkerSets notes whose size is
@@ -78,6 +103,44 @@ struct NoteSegment {
     /// `offset` rounded up to the notes' alignment.
     func aligned(_ offset: Int) -> Int {
         (offset + alignment - 1) / alignment * alignment
+    }
+}
+
+/// What a walk over the loader's images collects through `dl_iterate_phdr`'s context pointer.
+private struct ImageWalk {
+    let known: Set<LinkerSetSection.LoadedImages.Image.Identity>
+    var images: [LinkerSetSection.LoadedImages.Image] = []
+    var generation: LinkerSetSection.LoadedImages.Generation?
+}
+
+/// The fields of `dl_phdr_info` that identify an image and count the loader's loads and unloads.
+private enum ImageInfo {
+    // struct dl_phdr_info { ElfW(Addr) dlpi_addr; const char *dlpi_name;
+    //                       const ElfW(Phdr) *dlpi_phdr; ElfW(Half) dlpi_phnum;
+    //                       unsigned long long dlpi_adds; unsigned long long dlpi_subs; ... }
+    // glibc, musl and bionic (from Android 11) document dlpi_adds and dlpi_subs after dlpi_phnum,
+    // which an 8-byte boundary follows on every ABI they support (i386 aligns them to 4, but
+    // dlpi_phnum ends at 14 there, so they still start at 16).
+    private static let word = MemoryLayout<UInt>.size
+    private static let addsOffset = (3 * word + 2 + 7) / 8 * 8
+
+    /// The image's identity: its program headers' address, which no two mapped images share, its
+    /// load bias, and its path, which tell it from a different library mapped there after it was
+    /// unloaded. A library rebuilt in place and loaded again from the same path at the same address
+    /// has the same identity, so it counts as the image it replaced.
+    static func identity(of info: UnsafeRawPointer) -> LinkerSetSection.LoadedImages.Image.Identity {
+        let bias = info.load(as: UInt.self)
+        let name = info.load(fromByteOffset: word, as: UnsafePointer<CChar>?.self).map { String(cString: $0) } ?? ""
+        let headers = info.load(fromByteOffset: 2 * word, as: UInt.self)
+        return .init(address: headers, instance: UInt64(bias), name: name)
+    }
+
+    /// The counts `info` holds, or `nil` when `size`, the size the loader says its
+    /// `dl_phdr_info` has, doesn't cover them.
+    static func generation(of info: UnsafeRawPointer, size: Int) -> LinkerSetSection.LoadedImages.Generation? {
+        guard size >= addsOffset + 16 else { return nil }
+        return .init(loads: info.loadUnaligned(fromByteOffset: addsOffset, as: UInt64.self),
+                     unloads: info.loadUnaligned(fromByteOffset: addsOffset + 8, as: UInt64.self))
     }
 }
 

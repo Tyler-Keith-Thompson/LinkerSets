@@ -94,6 +94,11 @@ images and walks their records, so a read after `dlopen` includes the new librar
 walks every record of every kind, O(*n*) in their number; keep the result rather than reading it in
 a hot loop.
 
+To notice libraries loaded or unloaded later without reading every image again, keep a
+``/LinkerSetsRuntime/LinkerSet/snapshot`` and pass it to
+``/LinkerSetsRuntime/LinkerSet/changes(since:)``, which returns `nil` when nothing changed, in O(1) on most platforms,
+and otherwise reads only the new images. <doc:PlatformsAndLinking> gives each platform's cost.
+
 ### Records one at a time
 
 ``/LinkerSetsRuntime/LinkerSet/records`` gives the records themselves, of the set's kind, before any type is asked

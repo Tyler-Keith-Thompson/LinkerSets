@@ -62,6 +62,17 @@ or globals, inside a private enum, or in an extension that adds static members b
 conformance. Those members need `-force_load`. These are the linker's
 rules, seen with Xcode's `ld` and Swift 6.4.2; LinkerSets has no test of them.
 
+### A library with its own copy of a module
+
+Each image that links a module statically holds its own copy of that module's types. A library
+opened with `dlopen` that links its own copy of the module declaring a protocol `P` stores
+`any P.Type` values of its copy's `P`, which is not the program's `P`. The program's
+`LinkerSet<any P.Type>` reads those records but leaves them out, as
+``/LinkerSetsRuntime/LinkerSetRecord/ValueError/typeMismatch``. Either link the module that declares
+`P` dynamically, so the program and the library share one copy, or have the library's records
+store a type from a module that both load once, such as the standard library's `String`.
+<doc:FindingRecords#A-loaded-library-with-its-own-copy-of-a-module> shows the error.
+
 ### Loading and unloading during a read
 
 A read takes a snapshot: every image loaded when the walk reaches it is read whole, and an image

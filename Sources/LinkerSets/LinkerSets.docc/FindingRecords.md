@@ -99,6 +99,21 @@ To notice libraries loaded or unloaded later without reading every image again, 
 ``/LinkerSetsRuntime/LinkerSet/changes(since:)``, which returns `nil` when nothing changed, in O(1) on most platforms,
 and otherwise reads only the new images. <doc:PlatformsAndLinking> gives each platform's cost.
 
+### A loaded library with its own copy of a module
+
+A record stores a value of one Swift type, and the program's set asks for its own `Value`. When a
+library opened with `dlopen` links its own static copy of the module that declares a protocol `P`,
+its `P` is a different protocol from the program's, and its `any P.Type` a different type. The
+program's `LinkerSet<any P.Type>` leaves those records out, and
+``/LinkerSetsRuntime/LinkerSetRecord/value(as:)`` throws
+``/LinkerSetsRuntime/LinkerSetRecord/ValueError/typeMismatch`` for each.
+
+Either fix works:
+
+- Link the module that declares `P` dynamically, so the program and the library load the same copy.
+- Store a value whose type comes from a module that both load once, such as a `String` or another
+  standard library type, and map it to the protocol in the program.
+
 ### Records one at a time
 
 ``/LinkerSetsRuntime/LinkerSet/records`` gives the records themselves, of the set's kind, before any type is asked

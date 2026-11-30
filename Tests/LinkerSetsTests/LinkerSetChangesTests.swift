@@ -250,7 +250,10 @@ struct LinkerSetChangesTests {
         #expect(actual.snapshot.records.map(\.context) == expectedAdded)
     }
 
-    @Test("A snapshot whose count of loads differs from the loader's, over images still loaded, gives changes that add and remove nothing")
+    // Only a loader that keeps a count of loads and unloads can disagree with a snapshot's count;
+    // Windows (and bionic before Android 11) keeps none, and compares image lists instead.
+    @Test("A snapshot whose count of loads differs from the loader's, over images still loaded, gives changes that add and remove nothing",
+          .enabled(if: LinkerSetSection.generation != nil, "The loader keeps no count of loads"))
     func changedCountOverLoadedImages() throws {
         let sut = LinkerSet<Int>(kind: LinkerSetKind(rawValue: 0x6C73_6333))
         let taken = sut.snapshot
@@ -263,6 +266,18 @@ struct LinkerSetChangesTests {
         #expect(actual.removed.isEmpty)
         #expect(actual.snapshot.values.sorted() == expectedValues)
         #expect(actual.snapshot.images.map(\.identity) == taken.images.map(\.identity))
+    }
+
+    @Test("Where the loader keeps no count of loads, a snapshot over the images still loaded gives no changes, whatever count it holds",
+          .enabled(if: LinkerSetSection.generation == nil, "The loader keeps a count of loads"))
+    func uncountedLoaderOverLoadedImages() {
+        let sut = LinkerSet<Int>(kind: LinkerSetKind(rawValue: 0x6C73_6333))
+        let taken = sut.snapshot
+        let snapshot = LinkerSetSnapshot<Int>(kind: taken.kind, generation: .init(loads: .max, unloads: .max), images: taken.images)
+
+        let actual = sut.changes(since: snapshot)
+
+        #expect(actual == nil)
     }
 }
 

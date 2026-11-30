@@ -31,3 +31,4 @@ let plugins = LinkerSet<Any.Type>(kind: LinkerSetKind(rawValue: 0x706C_7567)).va
 
 - ``LinkerSetSnapshot``
 - ``LinkerSetChanges``
+- ``LinkerSetMember``

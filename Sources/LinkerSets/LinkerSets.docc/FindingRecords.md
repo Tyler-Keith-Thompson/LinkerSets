@@ -100,23 +100,22 @@ To notice libraries loaded or unloaded later without reading every image again, 
 and otherwise reads only the new images. <doc:PlatformsAndLinking> gives each platform's cost.
 
 A program that makes something from each value (a listener per recorded type) keeps it keyed by
-the record it came from, since ``/LinkerSetsRuntime/LinkerSetRecord`` is `Hashable`. When
-``/LinkerSetsRuntime/LinkerSetChanges/removed`` names records, it drops what those records made:
+the record it came from, since ``/LinkerSetsRuntime/LinkerSetRecord`` is `Hashable`. A snapshot's
+``/LinkerSetsRuntime/LinkerSetSnapshot/members`` and a change's
+``/LinkerSetsRuntime/LinkerSetChanges/addedMembers`` pair each record with its value, read by one
+call to its accessor. When ``/LinkerSetsRuntime/LinkerSetChanges/removed`` names records, the
+program drops what those records made:
 
 ```swift
 let listeners = LinkerSet<Listener>(kind: .listeners)
 var snapshot = listeners.snapshot
 var registered: [LinkerSetRecord: Registration] = [:]
-for record in snapshot.records {
-    if let listener = try? record.value(as: Listener.self) { registered[record] = register(listener) }
-}
+for member in snapshot.members { registered[member.record] = register(member.value) }
 
 // On each lifecycle event:
 if let changes = listeners.changes(since: snapshot) {
     for record in changes.removed { registered.removeValue(forKey: record)?.cancel() }
-    for record in changes.added {
-        if let listener = try? record.value(as: Listener.self) { registered[record] = register(listener) }
-    }
+    for member in changes.addedMembers { registered[member.record] = register(member.value) }
     snapshot = changes.snapshot
 }
 ```

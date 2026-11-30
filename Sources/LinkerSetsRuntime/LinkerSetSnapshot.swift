@@ -31,11 +31,12 @@ public struct LinkerSetSnapshot<Value> {
     /// `kind`.
     let images: [Image]
 
-    /// One mapped image's records of the snapshot's kind, and their values.
+    /// One mapped image's records of the snapshot's kind, and those that produce a `Value` with
+    /// their values.
     struct Image {
         let identity: LinkerSetSection.LoadedImages.Image.Identity
         let records: [LinkerSetRecord]
-        let values: [Value]
+        let members: [LinkerSetMember<Value>]
     }
 
     /// Every record of the snapshot's kind, in the order ``LinkerSet/records`` gives them: image
@@ -46,11 +47,22 @@ public struct LinkerSetSnapshot<Value> {
         images.flatMap(\.records)
     }
 
-    /// The value of each record that produces a `Value`, in the order of ``records``.
+    /// Each record that produces a `Value`, with its value, in the order of ``records``.
+    ///
+    /// The values were read when the snapshot was taken, one accessor call per record; reading
+    /// them here calls no accessor. A record whose accessor declines `Value` is left out.
+    ///
+    /// - Complexity: O(*n*) in the snapshot's records.
+    public var members: [LinkerSetMember<Value>] {
+        images.flatMap(\.members)
+    }
+
+    /// The value of each record that produces a `Value`, in the order of ``records``: the values
+    /// of ``members``.
     ///
     /// - Complexity: O(*n*) in the snapshot's records.
     public var values: [Value] {
-        images.flatMap(\.values)
+        images.flatMap { $0.members.map(\.value) }
     }
 }
 
@@ -89,7 +101,7 @@ extension LinkerSetSnapshot {
         let mapped = Set(loaded.images.map(\.identity))
         return LinkerSetChanges(
             added: added.flatMap(\.records),
-            addedValues: added.flatMap(\.values),
+            addedMembers: added.flatMap(\.members),
             removed: images.filter { !mapped.contains($0.identity) }.flatMap(\.records),
             snapshot: LinkerSetSnapshot(kind: kind, generation: loaded.generation, images: current)
         )
@@ -105,10 +117,12 @@ extension LinkerSetSnapshot {
 
 extension LinkerSetSnapshot.Image {
     /// The image `identity`'s records of `kind`, from `records`, its records of every kind, with
-    /// the value of each that produces a `Value`.
+    /// the value of each that produces a `Value`, read by one accessor call per record.
     fileprivate init(identity: LinkerSetSection.LoadedImages.Image.Identity, kind: LinkerSetKind, records: [LinkerSetRecord]) {
         let records = records.filter { $0.belongs(to: kind) }
-        self.init(identity: identity, records: records, values: records.compactMap { try? $0.value(as: Value.self) })
+        self.init(identity: identity, records: records, members: records.compactMap { record in
+            (try? record.value(as: Value.self)).map { LinkerSetMember(record: record, value: $0) }
+        })
     }
 }
 #endif

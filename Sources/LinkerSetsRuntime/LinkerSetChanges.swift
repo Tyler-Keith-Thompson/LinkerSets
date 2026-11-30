@@ -9,8 +9,18 @@ public struct LinkerSetChanges<Value> {
     /// The records of the images loaded since the snapshot, image by image in the loader's order,
     /// and within an image in the order the linker laid them out.
     public let added: [LinkerSetRecord]
-    /// The value of each record in ``added`` that produces a `Value`, in the same order.
-    public let addedValues: [Value]
+    /// Each record in ``added`` that produces a `Value`, with its value, in the same order.
+    ///
+    /// Each value was read by one call to its record's accessor; a record whose accessor declines
+    /// `Value` is left out.
+    public let addedMembers: [LinkerSetMember<Value>]
+    /// The value of each record in ``added`` that produces a `Value`, in the same order: the
+    /// values of ``addedMembers``.
+    ///
+    /// - Complexity: O(*n*) in ``addedMembers``.
+    public var addedValues: [Value] {
+        addedMembers.map(\.value)
+    }
     /// The snapshot's records whose image the loader has unmapped since, in the snapshot's order.
     ///
     /// Each one equals the record an earlier read or ``added`` gave (``LinkerSetRecord`` is

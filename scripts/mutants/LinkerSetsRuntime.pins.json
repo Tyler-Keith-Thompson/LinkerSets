@@ -368,6 +368,17 @@
       "LinkerSetSnapshotTests/snapshotMatchesFullRead()"
     ]
   },
+  "addedmembersall": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetChangesTests/unloadedImage()",
+      "LinkerSetMemberTests/addedImageCallsOnce()"
+    ]
+  },
+  "membersfirstimage": {
+    "//Tests/LinkerSetsTests:LinkerSetsTests": [
+      "LinkerSetMemberTests/addedImageCallsOnce()"
+    ]
+  },
   "equalignoreskind": {
     "//Tests/LinkerSetsTests:LinkerSetsTests": [
       "LinkerSetRecordEqualityTests/differentFields()",

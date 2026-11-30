@@ -83,6 +83,8 @@ MUTANTS = [
     Mutant("removedall", N, "!mapped.contains($0.identity)", "true"),
     Mutant("oldgeneration", N, "loaded.generation", "generation", nth=2),
     Mutant("kindunfiltered", N, "records.filter { $0.belongs(to: kind) }", "records"),
+    Mutant("addedmembersall", N, "added.flatMap(\\.members)", "current.flatMap(\\.members)"),
+    Mutant("membersfirstimage", N, "images.flatMap(\\.members)", "Array(images.prefix(1)).flatMap(\\.members)"),
 
     # Equality: every field counts, the accessor by its address, and equal records hash the same.
     Mutant("equalignoreskind", H, "lhs.kind == rhs.kind", "true"),

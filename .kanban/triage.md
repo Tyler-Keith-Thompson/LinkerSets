@@ -105,11 +105,16 @@ release builds, dead stripping, static and dynamic linking and `dlopen`.
 - D9. "Guarantee a deterministic order across modules" → reject; the owner doesn't need one. Reads
   with no load between them may still return the same order, as the docs describe, but nothing
   promises it.
-
-## Open questions
-- Q6. Should the record layout be kept byte-compatible with Swift Testing's across future Swift
-  Testing changes, or frozen at today's layout?
-- Q7. Is Embedded Swift a goal to investigate (does `@section` with `@used` work there), or out until
-  someone asks?
-- Q8. Versioning and the first release: what must be supported before 0.1.0 (Apple + Linux only?)
-  so Traffluent can adopt it?
+- D10. The record layout stays frozen at today's, the layout Swift Testing's test-content records
+  have now; it does not follow later Swift Testing changes on its own. The layout is this
+  library's ABI, in its own section, so a change to it is an owner decision (see Rules), which may
+  choose to follow Swift Testing then. Rejected: tracking Swift Testing's layout as it changes,
+  which would let another project's releases break this one's records.
+- D11. Embedded Swift stays out until a client asks for it (N11). Rejected: investigating it
+  now, which no client needs; a request that shows `@section` with `@used` working there
+  unchanged reopens it.
+- D12. Traffluent can adopt any 0.0.x release now: every platform the README lists already ships
+  and is tested, so 0.1.0 has no platform gate. 0.1.0 is cut, with the owner's approval as for
+  any release beyond the automatic patch, once Traffluent's `@Event` discovery runs on LinkerSets
+  (TRAF-112). Rejected: holding 0.1.0 until Apple and Linux alone are supported (they already
+  are, with the other platforms), and waiting for a second client.

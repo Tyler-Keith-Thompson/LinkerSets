@@ -4,7 +4,7 @@
 A Swift library, built around macros, that lets declarations register themselves at compile time
 (an attached macro emits a `@used` record that SE-0492's `@section` places in the library's own
 section) and be found at run time, across every module a program links, through a generic, typed
-API that enumerates every record of one kind in a deterministic order. It is for library and app
+API that enumerates every record of one kind. It is for library and app
 authors who would otherwise keep a hand-written central list (events, routes, dependency
 registrations, migrations, debug menu items, plug-ins). It optimizes for discovery that never
 breaks: only each object format's documented mechanisms, on every platform Swift supports, through
@@ -16,7 +16,7 @@ release builds, dead stripping, static and dynamic linking and `dlopen`.
 - The library's attached macros (on types, static properties, functions) and their compile-time
   diagnostics: generic declarations, members of generic types, anything a record can't describe.
 - The few-line way a client declares its own kind and its own attached macro on top of the library's.
-- The typed run-time enumeration API: deterministic order, typed throws or witnesses, never a trap.
+- The typed run-time enumeration API: typed throws or witnesses, never a trap.
 - One discovery back end per object format: Mach-O (loader image list + `getsectiondata`), ELF and
   WebAssembly (`__start_`/`__stop_` symbols), COFF (`$A`/`$M`/`$Z` grouped sections).
 - Platform support and its tests: macOS, iOS, tvOS, watchOS (including arm64_32), visionOS, Mac
@@ -49,9 +49,12 @@ release builds, dead stripping, static and dynamic linking and `dlopen`.
 - Discovery uses the format's documented mechanism only (see In scope); a request whose fix needs
   another mechanism is N1–N4 or N7.
 - Every platform claim has a test that runs on that platform, or the docs say it is untested.
+  A change that touches code a platform builds differently (its back end, its conditional code,
+  the macro's expansion for it) runs the tests on that platform, not a cross-compile alone.
 - Every linking scenario the library claims (release, dead stripping, static, dynamic, `dlopen`)
   has a test that would fail if the records were stripped or missed.
-- Enumeration order is deterministic and documented; a change to it is a breaking change.
+- Enumeration order is not guaranteed across builds, link orders or platforms; changing it is not
+  a breaking change. A client that needs an order sorts by something its records carry.
 - Misuse that a macro can see is a compile-time diagnostic with a must-not-compile fixture, not a
   run-time error.
 - The record layout is ABI: changing it needs an owner decision, not a triage accept.
@@ -87,16 +90,23 @@ release builds, dead stripping, static and dynamic linking and `dlopen`.
 - D5. "Lower the minimum deployment targets for adopters" → reject. The owner doesn't need older
   OS versions: the targets (today macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2) may rise as
   far as the implementation needs, and raising them needs no owner decision.
+- D6. "Cross-compile only is enough for this platform" → reject for any platform whose code the
+  change touches: anything that changes there gets a real test run on it (simulator, emulator,
+  `windows-latest`, wasmtime). A platform nothing in the change touches needs no new run.
+- D7. Records of an image that is unloaded leave enumeration where doing so is reasonable. Each read
+  walks the loader's current image list, so an image loaded after an earlier read is found by the
+  next one, and one the loader has unmapped is left out. Where the loader never unmaps (dyld keeps
+  images with Swift code) or unloading Swift code is unsafe anyway (Linux, Android), the docs say
+  so rather than the library working around it. Observing the loader for changes is a feature
+  (LS-48), not a requirement.
+- D8. Kind identity stays the 32-bit kind the record layout carries. Two clients that pick the same
+  kind for the same value type must fail the build with an error, not merge their sets silently;
+  making that happen is in scope (LS-49).
+- D9. "Guarantee a deterministic order across modules" → reject; the owner doesn't need one. Reads
+  with no load between them may still return the same order, as the docs describe, but nothing
+  promises it.
 
 ## Open questions
-- Q2. Which platforms get real CI runs (Android emulator, Windows, watchOS arm64_32
-  device or simulator) versus cross-compile-only, and is cross-compile-only enough to claim support?
-- Q3. Do records from a `dlopen`ed image that is later `dlclose`d disappear from enumeration, and
-  must the API notice image loads after first enumeration (observe the loader) or only on each call?
-- Q4. Kind identity: a 32-bit value as in Swift Testing (FourCC-style), a larger one, or derived
-  by the macro from a client's type name; and who prevents two clients picking the same kind?
-- Q5. What "deterministic order" means across modules: link order, image order then section order,
-  or sorted by a key the record carries?
 - Q6. Should the record layout be kept byte-compatible with Swift Testing's across future Swift
   Testing changes, or frozen at today's layout?
 - Q7. Is Embedded Swift a goal to investigate (does `@section` with `@used` work there), or out until

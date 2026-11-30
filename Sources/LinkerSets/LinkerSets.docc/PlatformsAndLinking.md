@@ -25,6 +25,7 @@ them at run time. None reads Swift's runtime metadata or looks a symbol up by na
 | macOS and Linux, a library opened and closed in a loop while another thread reads (on Linux, glibc's `libanl`, which the loader unmaps) | `LinkerSetsDynamicTests`: `UnloadingLibraryTests` | `just test`, `just spm-test`, CI's Linux jobs |
 | macOS and Linux, a library opened with `dlopen` after a snapshot, found by `changes(since:)` | `LinkerSetsDynamicTests`: `FollowingLoadsTests` | `just test`, `just spm-test`, CI's Linux jobs |
 | Linux, a library the loader unmaps after a snapshot (glibc's `libanl`), gone from the next one | `LinkerSetsDynamicTests`: `UnloadingLibraryTests` | `just test`, `just spm-test`, CI's Linux jobs |
+| macOS and Linux, a library without Swift code (C) closed after a snapshot, its records in `removed` equal to those `added` gave, and unequal to the program's of the same kind and context | `LinkerSetsDynamicTests`: `UnmappedLibraryTests` | `just test` (Bazel only), CI's Linux Bazel job |
 | Every platform, removed, added and reused images, on image lists built by hand | `LinkerSetsTests`: `LinkerSetChangesTests` | Every run of `LinkerSetsTests` |
 | iOS simulator, inside an app's bundle | `LinkerSetsTestsSimulator` | `just test` on a Mac |
 | tvOS, watchOS and visionOS simulators, Mac Catalyst | `LinkerSetsTests`, `LinkerSetsPerformanceTests`, `LinkerSetsDynamicTests` (`dlopen`) | `just apple-test` |
@@ -130,12 +131,16 @@ A load and an unload between two checks can leave the image list as it was. The 
 empty, and their snapshot records the new count, so the next check is O(1) again.
 
 What counts as removed depends on the loader. dyld never unmaps an image that holds Swift code, so
-on Apple platforms a closed library with records stays mapped and is never reported removed.
+on Apple platforms a closed library with Swift records stays mapped and is never reported removed;
+a library without Swift code whose records are written by hand (in C) is unmapped and reported.
 Linux and Android report a library removed once the loader unmaps it, but the caution in "Records
 of a closed library" still holds there: the Swift runtime keeps the library's metadata, and the
 process can crash afterwards whatever LinkerSets does. ``/LinkerSetsRuntime/LinkerSetChanges/removed``
-holds such an image's records so a program can tell what went away, by kind and context, but their
-accessors point into unmapped memory, so never ask them for a value. Values read from them earlier
+holds such an image's records so a program can tell what went away. Each equals the record an
+earlier read or ``/LinkerSetsRuntime/LinkerSetChanges/added`` gave: ``/LinkerSetsRuntime/LinkerSetRecord``
+is `Hashable`, by its fields and its accessor's address, so records of one kind and context in two
+images differ. Keep each value in a dictionary keyed by its record, and drop the ones `removed`
+names. Their accessors point into unmapped memory, so never ask them for a value. Values read from them earlier
 may point into that image as well. Windows is expected to report a DLL removed once it is freed,
 with the same caution for a DLL holding Swift code; no test loads or frees one there yet.
 

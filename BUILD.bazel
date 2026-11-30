@@ -17,12 +17,13 @@ APP_TARGETS = []
 # new suite is invisible in Xcode until somebody remembers to come back here.
 #
 # LinkerSetsTestSupport lives under Tests/ too, but it is a library, so it is excluded by name, and
-# so is CompileFailures, which holds no test module: its tests check sources that must not compile
-# (tools/compile_failure_test.bzl).
+# so are CompileFailures, which holds no test module: its tests check sources that must not compile
+# (tools/compile_failure_test.bzl), and UnmappedLibrary, a C library a test opens (LOADED_FIXTURES
+# in scripts/modules.py).
 TEST_PACKAGES = sorted([
     package
     for package in subpackages(include = ["Tests/*"])
-    if package not in ["Tests/LinkerSetsTestSupport", "Tests/CompileFailures"]
+    if package not in ["Tests/LinkerSetsTestSupport", "Tests/CompileFailures", "Tests/UnmappedLibrary"]
 ])
 
 # Xcode runs each package's .xctest bundle target; `bazel test` runs its swift_test (see

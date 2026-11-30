@@ -1,0 +1,19 @@
+# A shared library of LinkerSets records written in C, which LinkerSetsDynamicTests opens and
+# closes to watch its records come back in LinkerSetChanges.removed: the loader unmaps a library
+# without Swift code, and never one holding Swift code. Hand-written: SwiftPM builds no C fixture,
+# so the test that opens it runs under Bazel alone (LOADED_FIXTURES in scripts/modules.py).
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_binary(
+    name = "libUnmappedLibrary.so",
+    testonly = True,
+    srcs = ["records.c"],
+    linkshared = True,
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "@platforms//os:linux": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    visibility = ["//Tests:__subpackages__"],
+)

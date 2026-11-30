@@ -12,10 +12,13 @@
 #   belongs(to:)'s own empty-slot and accessor tests are pinned by LinkerSetChangesTests' records
 #   built by hand.
 # - Dropping the Mach-O remove-image callback's removal, or its count of unloads: dyld doesn't unmap
-#   an image that holds Swift code, so a dlclose'd library with records stays in the list either
-#   way, and the images dyld does unmap hold no records. Checked by hand under Bazel:
-#   UnloadingLibraryTests passes with it, and the library's 2 records are still found after the
-#   last dlclose. LinkerSetChangesTests pins what a removed image means on lists built by hand.
+#   an image that holds Swift code, so only the C library in Tests/UnmappedLibrary, which the
+#   mutation workspace's SwiftPM build doesn't build, shows it. Under Bazel,
+#   LinkerSetsDynamicTests' UnmappedLibraryTests would catch it (removed would come back empty);
+#   not run with the mutant. LinkerSetChangesTests pins what a
+#   removed image means on lists built by hand.
+# - Dropping a field from LinkerSetRecord's hash(into:): a hash that combines fewer fields is still
+#   consistent with ==, so every Set and Dictionary still behaves; only collisions grow.
 # - Not counting a load in the Mach-O add-image callback: only an image loaded after a snapshot
 #   shows it, and the mutation workspace's `swift build --build-tests` doesn't build the shared
 #   libraries LinkerSetsDynamicTests opens, so that target can't be in TESTS. Checked by hand under
@@ -37,6 +40,7 @@ B = "LinkerSetSection.swift"
 M = "LinkerSetSection+MachO.swift"
 N = "LinkerSetSnapshot.swift"
 C = "LinkerSet+Snapshot.swift"
+H = "LinkerSetRecord+Hashable.swift"
 
 MUTANTS = [
     Mutant("kindignored", K, "self.rawValue = rawValue", "self.rawValue = 0", mode="stmt"),
@@ -79,4 +83,11 @@ MUTANTS = [
     Mutant("removedall", N, "!mapped.contains($0.identity)", "true"),
     Mutant("oldgeneration", N, "loaded.generation", "generation", nth=2),
     Mutant("kindunfiltered", N, "records.filter { $0.belongs(to: kind) }", "records"),
+
+    # Equality: every field counts, the accessor by its address, and equal records hash the same.
+    Mutant("equalignoreskind", H, "lhs.kind == rhs.kind", "true"),
+    Mutant("equalignoresaccessor", H, "lhs.accessorAddress == rhs.accessorAddress", "true"),
+    Mutant("equalignorescontext", H, "lhs.context == rhs.context", "true"),
+    Mutant("equalignoresreserved1", H, "lhs.reserved1 == rhs.reserved1", "true"),
+    Mutant("equalignoresreserved2", H, "lhs.reserved2 == rhs.reserved2", "true"),
 ]

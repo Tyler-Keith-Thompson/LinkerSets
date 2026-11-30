@@ -13,10 +13,12 @@ public struct LinkerSetChanges<Value> {
     public let addedValues: [Value]
     /// The snapshot's records whose image the loader has unmapped since, in the snapshot's order.
     ///
-    /// Use them to tell which records are gone, by their ``LinkerSetRecord/kind`` and
-    /// ``LinkerSetRecord/context``, never to ask for a value: each one's accessor was in the image
-    /// that went away, so ``LinkerSetRecord/value(as:)`` would call into unmapped memory. Values
-    /// read from these records earlier may point into that image too.
+    /// Each one equals the record an earlier read or ``added`` gave (``LinkerSetRecord`` is
+    /// `Hashable`, by its fields and its accessor's address), so a client that kept each value
+    /// beside its record drops exactly the values these records made. Use them to tell which
+    /// records are gone, never to ask for a value: each one's accessor was in the image that went
+    /// away, so ``LinkerSetRecord/value(as:)`` would call into unmapped memory. Values read from
+    /// these records earlier may point into that image too.
     public let removed: [LinkerSetRecord]
     /// The records of the set's kind in the images mapped now: the snapshot's, less ``removed``,
     /// with ``added`` in their images' places. Pass it to the next ``LinkerSet/changes(since:)``.

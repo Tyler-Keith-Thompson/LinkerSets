@@ -33,11 +33,13 @@ swift_test(
     name = "LinkerSetsDynamicTests",
     size = "small",
     tags = ["debug-only"],
-    # Opened with dlopen, never linked (LOADED_SHARED_LIBRARIES in scripts/modules.py).
+    # Opened with dlopen, never linked (LOADED_SHARED_LIBRARIES and LOADED_FIXTURES in
+    # scripts/modules.py).
     data = [
         "//Sources/ExampleLoadedPlugins:SharedLibrary",
         "//Sources/ExampleUnloadedPlugins:SharedLibrary",
         "//Sources/ExampleAddedPlugins:SharedLibrary",
+        "//Tests/UnmappedLibrary:libUnmappedLibrary.so",
     ],
     deps = [
         ":LinkerSetsDynamicTestsLibrary",
@@ -56,11 +58,13 @@ macos_unit_test(
     tags = ["manual", "no-sandbox"],
     # Visible so `//:xcodeproj` can name it as a top-level target.
     visibility = ["//visibility:public"],
-    # Opened with dlopen, never linked (LOADED_SHARED_LIBRARIES in scripts/modules.py).
+    # Opened with dlopen, never linked (LOADED_SHARED_LIBRARIES and LOADED_FIXTURES in
+    # scripts/modules.py).
     data = [
         "//Sources/ExampleLoadedPlugins:SharedLibrary",
         "//Sources/ExampleUnloadedPlugins:SharedLibrary",
         "//Sources/ExampleAddedPlugins:SharedLibrary",
+        "//Tests/UnmappedLibrary:libUnmappedLibrary.so",
     ],
     deps = [
         ":LinkerSetsDynamicTestsLibrary",

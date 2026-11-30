@@ -181,6 +181,13 @@ LINKED_TESTS_DIRECTORY = "LinkedSharedLibraries"
 # SwiftPM beside its own test bundle or binary, where SwiftPM builds every product.
 LOADED_SHARED_LIBRARIES = {"LinkerSetsDynamicTests": ["ExampleLoadedPlugins", "ExampleUnloadedPlugins", "ExampleAddedPlugins"]}
 
+# Bazel targets a test target opens with dlopen that aren't Swift modules, by test target name: a
+# fixture in a hand-written package under Tests/ (a C library the loader unmaps, as it never does
+# one holding Swift code). They go in the swift_test's `data`, in its runfiles at the label's path
+# under $TEST_SRCDIR/$TEST_WORKSPACE. SwiftPM builds none of them, so a test that opens one is
+# disabled when the file isn't there.
+LOADED_FIXTURES = {"LinkerSetsDynamicTests": ["//Tests/UnmappedLibrary:libUnmappedLibrary.so"]}
+
 # Modules offered as products of their own but left out of the umbrella, by name from MODULES:
 # ones an adopter imports on purpose rather than with `import LinkerSets`, such as a test-support
 # back end (an in-memory store for their tests). Each keeps its library product, its DocC archive
@@ -792,6 +799,16 @@ def check_shared_libraries(names, tests):
                 assert library not in reached, (
                     f"{name} depends on {library}, so its program links the module itself, and the records with it, "
                     f"besides the shared library {table} names: leave {library} out of its dependencies")
+    for name, labels in LOADED_FIXTURES.items():
+        assert name in tests, f"LOADED_FIXTURES names unknown test target {name}"
+        assert labels, f"LOADED_FIXTURES gives {name} no fixtures: list at least one, or leave {name} out"
+        assert not simulator_test(name), f"{name} runs in the iOS simulator, which LOADED_FIXTURES doesn't support"
+        for label in labels:
+            assert label.startswith("//Tests/") and ":" in label, \
+                f"LOADED_FIXTURES gives {name} {label}: name a target in a hand-written package under Tests/, as //Tests/<Package>:<target>"
+            package = label.removeprefix("//").split(":")[0]
+            assert os.path.exists(os.path.join(ROOT, package, "BUILD.bazel")), \
+                f"LOADED_FIXTURES names {label}, whose package {package} has no BUILD.bazel"
     for name in sorted(set(LINKED_SHARED_LIBRARIES) & set(LOADED_SHARED_LIBRARIES)):
         both = sorted(set(LINKED_SHARED_LIBRARIES[name]) & set(LOADED_SHARED_LIBRARIES[name]))
         assert not both, f"{name} both links and opens {', '.join(both)}: the program would hold it already when it opens it"
@@ -1405,8 +1422,10 @@ def test_targets_bazel(name, deps, size, srcs, tags, simulator=False, environmen
     runner_deps_attr = (f'    deps = [\n        ":{name}Library",\n{linked}    ],\n' if linked
                         else f'    deps = [":{name}Library"],\n')
     loaded = "".join(f'        "//Sources/{library}:SharedLibrary",\n' for library in LOADED_SHARED_LIBRARIES.get(name, []))
+    loaded += "".join(f'        "{label}",\n' for label in LOADED_FIXTURES.get(name, []))
     runner_data_attr = (
-        "    # Opened with dlopen, never linked (LOADED_SHARED_LIBRARIES in scripts/modules.py).\n"
+        "    # Opened with dlopen, never linked (LOADED_SHARED_LIBRARIES and LOADED_FIXTURES in\n"
+        "    # scripts/modules.py).\n"
         f"    data = [\n{loaded}    ],\n"
     ) if loaded else ""
     return (

@@ -99,6 +99,28 @@ To notice libraries loaded or unloaded later without reading every image again, 
 ``/LinkerSetsRuntime/LinkerSet/changes(since:)``, which returns `nil` when nothing changed, in O(1) on most platforms,
 and otherwise reads only the new images. <doc:PlatformsAndLinking> gives each platform's cost.
 
+A program that makes something from each value (a listener per recorded type) keeps it keyed by
+the record it came from, since ``/LinkerSetsRuntime/LinkerSetRecord`` is `Hashable`. When
+``/LinkerSetsRuntime/LinkerSetChanges/removed`` names records, it drops what those records made:
+
+```swift
+let listeners = LinkerSet<Listener>(kind: .listeners)
+var snapshot = listeners.snapshot
+var registered: [LinkerSetRecord: Registration] = [:]
+for record in snapshot.records {
+    if let listener = try? record.value(as: Listener.self) { registered[record] = register(listener) }
+}
+
+// On each lifecycle event:
+if let changes = listeners.changes(since: snapshot) {
+    for record in changes.removed { registered.removeValue(forKey: record)?.cancel() }
+    for record in changes.added {
+        if let listener = try? record.value(as: Listener.self) { registered[record] = register(listener) }
+    }
+    snapshot = changes.snapshot
+}
+```
+
 ### A loaded library with its own copy of a module
 
 A record stores a value of one Swift type, and the program's set asks for its own `Value`. When a

@@ -32,6 +32,9 @@ import SwiftSyntaxBuilder
 ///   ``requiredConformance(of:)`` names a protocol `P`, which the type must then conform to or the
 ///   expansion doesn't compile, and `Any.Type` otherwise.
 ///
+/// ``storedValue(_:of:attribute:)`` can store something made from that value instead, such as a
+/// wrapper type that every record of the kind shares.
+///
 /// A function isolated to the main actor, by its own `@MainActor` or its type's or extension's,
 /// is stored as its isolated type (`@MainActor () -> Void`), read with
 /// `LinkerSet<@MainActor () -> Void>` and called on the main actor. A property isolated to the
@@ -115,6 +118,35 @@ public protocol LinkerSetMacro: PeerMacro {
     /// ``UniqueKeyInPrivateScope/refused`` unless the client returns
     /// ``UniqueKeyInPrivateScope/omitted``.
     static var uniqueKeyInPrivateScope: UniqueKeyInPrivateScope { get }
+
+    /// The expression a record of `declaration` stores, made from `value`, the one the expansion
+    /// would store: `value` itself unless the client returns another.
+    ///
+    /// `LinkerSet<V>` reads only the records whose stored type is exactly `V`, so a kind whose
+    /// declarations have different types, such as `Flow<Input, Output>` for many inputs and
+    /// outputs, stores each in one wrapper that every record shares and reads
+    /// `LinkerSet<Wrapper>`:
+    ///
+    /// ```swift
+    /// public static func storedValue(_ value: ExprSyntax, of declaration: some DeclSyntaxProtocol, attribute: AttributeSyntax) -> ExprSyntax {
+    ///     "FlowRegistration(\(value))"
+    /// }
+    /// ```
+    ///
+    /// `value` may end in a coercion (`Routes.home as () -> Void`, `Login.self as Any.Type`), so
+    /// pass it as an argument, or put it in parentheses before adding anything after it. The returned
+    /// expression is evaluated by the record's nonisolated accessor, so it can't call anything
+    /// isolated to an actor.
+    ///
+    /// - Parameters:
+    ///   - value: The expression the expansion would store: the variable, the function as a value
+    ///     of its function type, or the type's metatype.
+    ///   - declaration: The declaration the attribute is attached to.
+    ///   - attribute: The attribute being expanded, as written.
+    /// - Returns: The expression the record stores.
+    /// - Throws: A diagnostic when the declaration or attribute doesn't give a value the macro can
+    ///   use.
+    static func storedValue(_ value: ExprSyntax, of declaration: some DeclSyntaxProtocol, attribute: AttributeSyntax) throws -> ExprSyntax
 }
 
 extension LinkerSetMacro {
@@ -133,6 +165,11 @@ extension LinkerSetMacro {
 
     /// ``UniqueKeyInPrivateScope/refused``: a key that would go unchecked is an error.
     public static var uniqueKeyInPrivateScope: UniqueKeyInPrivateScope { .refused }
+
+    /// `value` itself: the record stores the declaration's own value.
+    public static func storedValue(_ value: ExprSyntax, of declaration: some DeclSyntaxProtocol, attribute: AttributeSyntax) throws -> ExprSyntax {
+        return value
+    }
 
     /// The record that `declaration` becomes, as a peer:
     /// ``recordPeers(of:providingPeersOf:in:)``.
@@ -153,12 +190,13 @@ extension LinkerSetMacro {
     ///   - declaration: The declaration it's attached to.
     ///   - context: The expansion's context.
     /// - Returns: The record's declaration, a call of ``LinkerSetRecordMacro`` by
-    ///   ``recordMacroName`` (`#linkerSetRecord(kind: 0x726F7574, storing: Routes.home)`), whose own
+    ///   ``recordMacroName`` (`#linkerSetRecord(kind: 0x726F7574, storing: Routes.home)`), storing
+    ///   what ``storedValue(_:of:attribute:)`` returns, whose own
     ///   expansion writes one declaration per object format, followed, when
     ///   ``uniqueKey(of:attribute:)`` gives a key, by the function whose symbol checks it.
     /// - Throws: The ``LinkerSetMacroDiagnostic/error`` of a refused kind, declaration or key, and
-    ///   whatever ``kind(of:)``, ``requiredConformance(of:)`` or ``uniqueKey(of:attribute:)``
-    ///   throws.
+    ///   whatever ``kind(of:)``, ``requiredConformance(of:)``,
+    ///   ``storedValue(_:of:attribute:)`` or ``uniqueKey(of:attribute:)`` throws.
     public static func recordPeers(
         of node: AttributeSyntax,
         providingPeersOf declaration: some DeclSyntaxProtocol,
@@ -170,7 +208,7 @@ extension LinkerSetMacro {
         let site = RecordSite(declaration, in: context)
         let value: ExprSyntax
         switch try recordValue(of: declaration, at: site, attribute: node, macroName: macroName) {
-        case .value(let expression): value = expression
+        case .value(let expression): value = try storedValue(expression, of: declaration, attribute: node)
         case .refused(let refusal): throw refusal.error
         }
         // The record itself is LinkerSets' own macro's expansion, so a client's expansion stays one

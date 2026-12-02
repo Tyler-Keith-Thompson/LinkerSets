@@ -108,6 +108,31 @@ see where its declaration sits, so the type must be declared at file scope.
 A macro that takes its kind as an argument can return ``LinkerSetMacro/kindArgument(of:)`` from
 ``LinkerSetMacro/kind(of:)``.
 
+### Storing a wrapper
+
+`LinkerSet<V>` reads only the records whose stored type is exactly `V`. A kind whose declarations
+have different types, such as flows of `Flow<Input, Output>` for many inputs and outputs, stores
+each one in a wrapper type that every record of the kind shares. The plugin builds the wrapper in
+``LinkerSetMacro/storedValue(_:of:attribute:)`` from the value the record would otherwise store:
+
+```swift
+public enum FlowMacro: LinkerSetMacro {
+    public static func kind(of attribute: AttributeSyntax) -> UInt32 { 0x666C_6F77 }  // "flow"
+
+    public static func storedValue(_ value: ExprSyntax, of declaration: some DeclSyntaxProtocol, attribute: AttributeSyntax) -> ExprSyntax {
+        "Flows.FlowRegistration(\(value))"
+    }
+}
+```
+
+`@Flow static let checkout = Flow<Cart, Receipt>()` then expands to
+`#linkerSetRecord(kind: 0x666C6F77, storing: Flows.FlowRegistration(Flows.checkout))`, and the
+library reads `LinkerSet<FlowRegistration>(kind: .flows).values`. The wrapper's initializer has
+to accept every flow, through a generic parameter or an existential. The value can end in a coercion
+(`Login.self as Any.Type`, `Flows.start as () -> Int`), so pass it as an argument, as here, or
+put it in parentheses. The record's accessor evaluates the expression outside any actor, so it
+can't call anything isolated to one. Without the requirement, a record stores the value itself.
+
 ### Checking keys are unique
 
 A macro can give each declaration a key that no other record of its kind in the same executable

@@ -6,8 +6,8 @@
 # statements rather than an expression. Every mutant must be caught; one that survives needs a
 # test, or a note here saying why it is equivalent.
 #
-# The spec covers the unique key's expansion, how a member's record names its type and which
-# extensions show a generic type; the rest of
+# The spec covers the unique key's expansion, the client's stored value, how a member's record
+# names its type and which extensions show a generic type; the rest of
 # the record's expansion is pinned by the same expansion tests and the compile-failure fixtures, and
 # takes mutants when it next changes.
 
@@ -42,6 +42,10 @@ MUTANTS = [
     Mutant("sugarplain", L, "return false", "return true", nth=1, mode="stmt"),
     Mutant("memberargumentsunseen", L, "member.genericArgumentClause == nil && member.baseType.isPlainTypeName", "member.baseType.isPlainTypeName"),
     Mutant("memberbaseunseen", L, "member.genericArgumentClause == nil && member.baseType.isPlainTypeName", "member.genericArgumentClause == nil"),
+
+    # The client's stored value: applied to every record, and the identity by default.
+    Mutant("storedvalueignored", L, "value = try storedValue(expression, of: declaration, attribute: node)", "value = expression", mode="stmt"),
+    Mutant("defaultwraps", L, "return value", 'return "(\\(value))"', mode="stmt"),
 
     # The uniqueKey: argument.
     Mutant("anylabel", A, '$0.label?.text == "uniqueKey"', "true"),

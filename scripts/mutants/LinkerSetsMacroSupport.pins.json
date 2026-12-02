@@ -134,6 +134,58 @@
       "LinkerSetEntryMacroTests/refused(source:expectedMessage:line:column:expectedSource:)"
     ]
   },
+  "storedvalueignored": {
+    "//Tests/LinkerSetsMacrosTests:LinkerSetsMacrosTests": [
+      "StoredValueExpansionTests/declarationPassed()",
+      "StoredValueExpansionTests/functionAsMember()",
+      "StoredValueExpansionTests/functionAtFileScope()",
+      "StoredValueExpansionTests/propertyAsMember()",
+      "StoredValueExpansionTests/propertyAtFileScope()",
+      "StoredValueExpansionTests/thrownErrorReported()",
+      "StoredValueExpansionTests/typeAsMember()",
+      "StoredValueExpansionTests/typeAtFileScope()"
+    ]
+  },
+  "defaultwraps": {
+    "//Tests/LinkerSetsMacrosTests:LinkerSetsMacrosTests": [
+      "ClassMemberExpansionTests/actorStaticProperty()",
+      "ClassMemberExpansionTests/classExtension()",
+      "ClassMemberExpansionTests/classStaticFunction()",
+      "ClassMemberExpansionTests/nestedInClass()",
+      "ClientExpansionTests/recordPeersBesideExtension()",
+      "ClientExpansionTests/recordPeersMatchesDefault()",
+      "ClientMacroTests/routeExpansion()",
+      "IsolationExpansionTests/mainActorExtension()",
+      "IsolationExpansionTests/mainActorFunction()",
+      "IsolationExpansionTests/mainActorType()",
+      "IsolationExpansionTests/mainActorTypeLet()",
+      "IsolationExpansionTests/nonisolatedFunction()",
+      "LinkerSetEntryMacroTests/freeFunction()",
+      "LinkerSetEntryMacroTests/globalVariable()",
+      "LinkerSetEntryMacroTests/kindBoundaries()",
+      "LinkerSetEntryMacroTests/staticFunction()",
+      "LinkerSetEntryMacroTests/staticProperty()",
+      "OmittedUniqueKeyExpansionTests/keyAtFileScopeKept()",
+      "OmittedUniqueKeyExpansionTests/keyInFileprivateExtensionOmitted()",
+      "OmittedUniqueKeyExpansionTests/keyInInternalTypeKept()",
+      "OmittedUniqueKeyExpansionTests/keyInPrivateTypeOmitted()",
+      "OwnRecordMacroTests/globalExpansion()",
+      "OwnRecordMacroTests/memberExpansion()",
+      "StoredValueExpansionTests/defaultIsIdentity()",
+      "TypeExpansionTests/actorInExtension()",
+      "TypeExpansionTests/entryStoresAnyType()",
+      "TypeExpansionTests/enumAtFileScope()",
+      "TypeExpansionTests/nestedClass()",
+      "TypeExpansionTests/structAtFileScope()",
+      "UniqueKeyExpansionTests/entryUniqueKeyArgument()",
+      "UniqueKeyExpansionTests/keyAtFileScope()",
+      "UniqueKeyExpansionTests/keyEncoding()",
+      "UniqueKeyExpansionTests/keyOnStaticMember()",
+      "UniqueKeyExpansionTests/noKey()",
+      "UniqueKeyExpansionTests/privateDeclarationAtFileScope()",
+      "UniqueKeyExpansionTests/privateTypeWithoutKey()"
+    ]
+  },
   "anylabel": {
     "//Tests/LinkerSetsMacrosTests:LinkerSetsMacrosTests": [
       "ClassMemberExpansionTests/actorStaticProperty()",

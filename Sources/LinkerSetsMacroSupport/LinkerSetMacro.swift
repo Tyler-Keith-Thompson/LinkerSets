@@ -96,8 +96,10 @@ public protocol LinkerSetMacro: PeerMacro {
     ///
     /// With a key, the expansion also declares a function whose symbol is named for the kind and
     /// the key, `$linkerset_kind_65766E74_key_Login`, so two declarations with the same key fail to
-    /// build: in one module the compiler refuses the second definition, and across the modules of
-    /// one executable or library the linker does, naming the symbol and both object files. Letters
+    /// build. The compiler refuses the second definition when it emits SIL for both in one job (one
+    /// file, or a whole-module build), never at `-typecheck` or in the editor; otherwise the linker
+    /// does, across the files and modules of one executable or library, naming the symbol and both
+    /// object files. Letters
     /// and digits stand as they are in the name; every other UTF-8 byte is `_` and two hex
     /// digits, so any string other than the empty one encodes.
     ///

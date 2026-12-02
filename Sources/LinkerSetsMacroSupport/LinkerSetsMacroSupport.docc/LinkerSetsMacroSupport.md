@@ -138,7 +138,8 @@ can't call anything isolated to one. Without the requirement, a record stores th
 A macro can give each declaration a key that no other record of its kind in the same executable
 or library may share, in ``LinkerSetMacro/uniqueKey(of:attribute:)``. The expansion then adds a
 function whose symbol is named for the kind and the key, and a second declaration with the same
-key fails to compile in one module, or to link across modules:
+key fails to compile when the compiler emits code for both in one job, or else to link (never at
+`-typecheck`, so a compile-failure test of it emits SIL or links):
 
 ```swift
 public enum EventMacro: LinkerSetMacro {

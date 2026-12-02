@@ -30,14 +30,24 @@ with ASCII letters and digits as they are and every other UTF-8 byte as `_` and 
 route above is `$linkerset_kind_726F7574_key__2Fhome`, and an event named `OrderPlaced` of kind
 `"evnt"` is `$linkerset_kind_65766E74_key_OrderPlaced`.
 
-Two declarations in one module are caught by the compiler:
+The compiler catches two declarations that it compiles to code in one job: two in one file, or two
+anywhere in a module built whole (`-wholemodule`, the default for release builds):
 
 ```
 error: multiple definitions of symbol '$linkerset_kind_726F7574_key__2Fhome'
 ```
 
-Two modules linked into one program are caught by the linker, which names both object files. Each
-linker words it its own way.
+It reports this when it lowers the module to SIL, after type-checking, so `-typecheck` accepts the
+duplicate, and so does the editor's live checking, which only type-checks. A macro can't move the
+check earlier: a peer macro sees only its own declaration, and the names it adds can't clash at
+type-check, since members of different types never clash and a macro can't add arbitrary names at
+file scope. A compile-failure test of a duplicate key therefore has to emit SIL, IR or an object
+file (`-emit-sil` or `-c`, with `-wholemodule` when the declarations are in different files), or
+link. Under `-typecheck` it passes without testing anything.
+
+Two declarations in different files of a module built one file at a time (the default for debug
+builds), or in two modules linked into one program, are caught by the linker, which names both
+object files. Each linker words it its own way.
 
 Apple's `ld`:
 
